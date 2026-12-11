@@ -6,511 +6,241 @@
   <title>معلم هوشمند ریاضی متوسطه اول</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Vazirmatn', sans-serif;
-    }
-
-    body {
-      background-color: #f0f2f5;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      color: #333;
-    }
-
-    .chat-container {
-      width: 100%;
-      max-width: 900px;
-      height: 95vh;
-      background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-    }
-
-    /* Header */
-    .header {
-      background: linear-gradient(135deg, #7928ca, #6b11cb);
-      color: white;
-      padding: 16px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .header-info h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .header-info p {
-      font-size: 0.82rem;
-      opacity: 0.88;
-      margin-top: 3px;
-    }
-
-    .user-badge {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.18);
-      padding: 6px 14px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-    }
-
-    .logout-btn {
-      background: none;
-      border: none;
-      color: #ffccd5;
-      cursor: pointer;
-      font-size: 0.8rem;
-      text-decoration: underline;
-    }
-
-    /* Spaced Repetition Tracker Bar */
-    .spaced-bar {
-      background: #faf7ff;
-      border-bottom: 1px solid #ebdfff;
-      padding: 8px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      color: #4a1d7c;
-      overflow-x: auto;
-    }
-
-    .spaced-steps {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .step-pill {
-      background: #e9ddff;
-      color: #5d1ca3;
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.75rem;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .step-pill.active {
-      background: #7928ca;
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(121, 40, 202, 0.3);
-    }
-
-    /* Chat Messages */
-    .chat-box {
-      flex: 1;
-      padding: 20px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .message {
-      max-width: 82%;
-      padding: 14px 18px;
-      border-radius: 18px;
-      line-height: 1.7;
-      font-size: 0.95rem;
-      word-break: break-word;
-      white-space: pre-wrap;
-    }
-
-    .bot-msg {
-      align-self: flex-start;
-      background: #f7f5fd;
-      color: #2c1b4d;
-      border: 1px solid #e9ddff;
-      border-top-right-radius: 4px;
-    }
-
-    .user-msg {
-      align-self: flex-end;
-      background: #7928ca;
-      color: #ffffff;
-      border-top-left-radius: 4px;
-    }
-
-    .exercise-box {
-      background: #ffffff;
-      border: 1.5px dashed #7928ca;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-top: 10px;
-      font-weight: 600;
-      color: #551493;
-    }
-
-    /* Input Footer */
-    .input-bar {
-      padding: 16px 20px;
-      background: #ffffff;
-      border-top: 1px solid #ebeef2;
-      display: flex;
-      gap: 12px;
-    }
-
-    .input-bar input {
-      flex: 1;
-      padding: 13px 18px;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 14px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .input-bar input:focus {
-      border-color: #7928ca;
-    }
-
-    .input-bar button {
-      background: #7928ca;
-      color: white;
-      border: none;
-      padding: 0 26px;
-      border-radius: 14px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .input-bar button:hover {
-      background: #6219ac;
-    }
-
-    /* Login Modal Overlay */
-    .modal-overlay {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(18, 12, 38, 0.65);
-      backdrop-filter: blur(4px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-    }
-
-    .modal-card {
-      background: white;
-      width: 90%;
-      max-width: 430px;
-      padding: 30px;
-      border-radius: 24px;
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
-    }
-
-    .modal-card h2 {
-      font-size: 1.25rem;
-      color: #7928ca;
-      margin-bottom: 6px;
-      text-align: center;
-    }
-
-    .modal-card p.subtitle {
-      font-size: 0.85rem;
-      color: #666;
-      text-align: center;
-      margin-bottom: 22px;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #444;
-      margin-bottom: 6px;
-    }
-
-    .form-group input, .form-group select {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-group input:focus, .form-group select:focus {
-      border-color: #7928ca;
-    }
-
-    .pin-input {
-      letter-spacing: 6px;
-      text-align: center;
-      font-weight: bold;
-    }
-
-    .submit-btn {
-      width: 100%;
-      background: #7928ca;
-      color: white;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: background 0.2s;
-    }
-
-    .submit-btn:hover {
-      background: #6219ac;
-    }
-
-    .form-error {
-      color: #dc2626;
-      font-size: 0.82rem;
-      margin-top: 10px;
-      text-align: center;
-      display: none;
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+    body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+    .chat-container { width: 100%; max-width: 900px; height: 95vh; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .header { background: linear-gradient(135deg, #7928ca, #6b11cb); color: white; padding: 16px 22px; display: flex; justify-content: space-between; align-items: center; }
+    .header-info h1 { font-size: 1.15rem; font-weight: 700; }
+    .header-info p { font-size: 0.82rem; opacity: 0.88; margin-top: 3px; }
+    .user-badge { display: flex; gap: 12px; background: rgba(255, 255, 255, 0.18); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; align-items: center; }
+    .logout-btn { background: none; border: none; color: #ffccd5; cursor: pointer; font-size: 0.8rem; text-decoration: underline; }
+    .spaced-bar { background: #faf7ff; border-bottom: 1px solid #ebdfff; padding: 8px 18px; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: #4a1d7c; overflow-x: auto; }
+    .spaced-steps { display: flex; gap: 8px; }
+    .step-pill { background: #e9ddff; color: #5d1ca3; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.75rem; }
+    .step-pill.active { background: #7928ca; color: #ffffff; box-shadow: 0 2px 6px rgba(121, 40, 202, 0.3); }
+    .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .message { max-width: 82%; padding: 14px 18px; border-radius: 18px; line-height: 1.7; font-size: 0.95rem; word-break: break-word; white-space: pre-wrap; }
+    .bot-msg { align-self: flex-start; background: #f7f5fd; color: #2c1b4d; border: 1px solid #e9ddff; border-top-right-radius: 4px; }
+    .user-msg { align-self: flex-end; background: #7928ca; color: #ffffff; border-top-left-radius: 4px; }
+    .input-bar { display: flex; padding: 16px 20px; border-top: 1px solid #ebeef2; gap: 12px; }
+    .input-bar input { flex: 1; padding: 13px 18px; border: 1.5px solid #e2e8f0; border-radius: 14px; font-size: 0.95rem; outline: none; }
+    .input-bar input:focus { border-color: #7928ca; }
+    .input-bar button { background: #7928ca; color: white; border: none; padding: 0 26px; border-radius: 14px; cursor: pointer; font-weight: 600; }
+    .modal-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(18, 12, 38, 0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-card { background: white; width: 90%; max-width: 430px; padding: 30px; border-radius: 24px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); }
+    .modal-card h2 { font-size: 1.25rem; color: #7928ca; margin-bottom: 6px; text-align: center; }
+    .modal-card p.subtitle { font-size: 0.85rem; color: #666; text-align: center; margin-bottom: 22px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; color: #444; font-size: 0.88rem; margin-bottom: 6px; }
+    .form-group input, .form-group select { width: 100%; padding: 11px 14px; border: 1.5px solid #e2e8f0; border-radius: 12px; font-size: 0.92rem; outline: none; }
+    .pin-input { letter-spacing: 6px; font-weight: bold; text-align: center; }
+    .submit-btn { width: 100%; background: #7928ca; color: white; border: none; padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 600; margin-top: 10px; cursor: pointer; }
+    .form-error { color: #dc2626; font-size: 0.82rem; display: none; margin-top: 8px; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <div class="chat-container">
-    
-    <!-- Modal: ورود و مشخصات دانش‌آموز -->
-    <div id="authModal" class="modal-overlay">
-      <div class="modal-card">
-        <h2>✨ ورود به کلاس هوشمند ریاضی</h2>
-        <p class="subtitle">دوره اول متوسطه (هفتم، هشتم، نهم)</p>
-        
-        <form id="authForm">
-          <div class="form-group">
-            <label for="fullName">نام و نام خانوادگی:</label>
-            <input type="text" id="fullName" placeholder="مثال: سارا محمدی" required>
-          </div>
-
-          <div class="form-group">
-            <label for="city">شهر محل سکونت:</label>
-            <input type="text" id="city" placeholder="مثال: شیراز، مشهد، تبریز..." required>
-          </div>
-
-          <div class="form-group">
-            <label for="grade">پایه تحصیلی (متوسطه اول):</label>
-            <select id="grade" required>
-              <option value="9" selected>پایه نهم (فعال)</option>
-              <option value="8">پایه هشتم (به‌زودی)</option>
-              <option value="7">پایه هفتم (به‌زودی)</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label for="pin">رمز عبور ۴ رقمی:</label>
-            <input type="password" id="pin" class="pin-input" maxlength="4" placeholder="••••" pattern="[0-9]{4}" required>
-          </div>
-
-          <button type="submit" class="submit-btn">ورود و شروع تمرین 🚀</button>
-          <div id="formError" class="form-error"></div>
-        </form>
-      </div>
+  <div class="modal-overlay" id="authModal">
+    <div class="modal-card">
+      <h2>✨ کلاس هوشمند ریاضی</h2>
+      <p class="subtitle">ثبت‌نام و شروع فرآیند تثبیت یادگیری</p>
+      <form id="authForm">
+        <div class="form-group">
+          <label for="fullName">نام و نام خانوادگی:</label>
+          <input type="text" id="fullName" placeholder="مثال: سارا محمدی" required>
+        </div>
+        <div class="form-group">
+          <label for="city">شهر محل سکونت:</label>
+          <input type="text" id="city" placeholder="مثال: تهران، اصفهان، شیراز..." required>
+        </div>
+        <div class="form-group">
+          <label for="grade">پایه تحصیلی:</label>
+          <select id="grade" required>
+            <option value="9" selected>پایه نهم (فعال)</option>
+            <option value="8">پایه هشتم (به‌زودی)</option>
+            <option value="7">پایه هفتم (به‌زودی)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pin">رمز عبور ۴ رقمی:</label>
+          <input type="password" id="pin" class="pin-input" maxlength="4" placeholder="••••" pattern="[0-9]{4}" required>
+        </div>
+        <button type="submit" class="submit-btn">ورود به کلاس 🚀</button>
+        <div class="form-error" id="formError"></div>
+      </form>
     </div>
+  </div>
 
-    <!-- Header -->
+  <div class="chat-container">
     <div class="header">
       <div class="header-info">
-        <h1>📐 معلم هوشمند ریاضی متوسطه اول <span id="headerGradeTag" style="font-size: 0.85rem; font-weight: normal; opacity: 0.9;"></span></h1>
-        <p>یادگیری گام‌به‌گام به روش کشف و برنامه تثبیت حافظه (روز اول تا سی‌ام)</p>
+        <h1>معلم هوشمند ریاضی متوسطه اول</h1>
+        <p>تدریس، اصلاح نگارش تشریحی و تثبیت حافظه (رونیکام)</p>
       </div>
-      <div id="userBadge" class="user-badge hidden">
-        <span id="userNameDisplay"></span>
+      <div class="user-badge hidden" id="userBadge">
+        <span id="userNameLabel">دانش‌آموز</span>
         <button class="logout-btn" onclick="logout()">خروج</button>
       </div>
     </div>
 
-    <!-- Spaced Repetition Bar -->
-    <div id="spacedBar" class="spaced-bar hidden">
-      <span>🎯 زنجیره مرور و تمرین تثبیتی:</span>
+    <div class="spaced-bar">
+      <span>مرحله مرور ابینگهاوس:</span>
       <div class="spaced-steps">
-        <div class="step-pill active" title="۱۰ تمرین ساده برای تثبیت اولیه">روز ۱ (۱۰ تمرین)</div>
-        <div class="step-pill" title="۵ تمرین نیمه‌دشوار">روز ۲ (۵ تمرین)</div>
-        <div class="step-pill" title="۳ تمرین تحلیلی">روز ۳ (۳ تمرین)</div>
-        <div class="step-pill" title="۱ تمرین سطح امتحان نهایی">روز ۷ (۱ تمرین)</div>
-        <div class="step-pill" title="۱ تمرین جامع تثبیت دائمی">روز ۳۰ (۱ تمرین)</div>
+        <span class="step-pill active" id="pill-1">روز ۱: ۱۰ تمرین</span>
+        <span class="step-pill" id="pill-2">روز ۲: ۵ تمرین</span>
+        <span class="step-pill" id="pill-3">روز ۳: ۳ تمرین</span>
+        <span class="step-pill" id="pill-7">روز ۷: امتحانی</span>
+        <span class="step-pill" id="pill-30">روز ۳۰: جامع</span>
       </div>
     </div>
 
-    <!-- Messages -->
     <div class="chat-box" id="chatBox"></div>
 
-    <!-- Input Footer -->
     <form class="input-bar" id="chatForm">
-      <input type="text" id="userInput" placeholder="پاسخ، سوال یا حل تمرینت رو بنویس..." autocomplete="off">
+      <input type="text" id="userInput" placeholder="پاسخ تشریحی یا سوالت رو اینجا بنویس..." autocomplete="off" required>
       <button type="submit">ارسال</button>
     </form>
-
   </div>
 
   <script>
+    // -------------------------------------------------------------------------
+    // محل پرامپت هوش مصنوعی (تنظیمات آموزشی و نگارشی):
+    // -------------------------------------------------------------------------
+    const SYSTEM_PROMPT = `تو «معلم هوشمند ریاضی متوسطه اول - سامانه اختصاصی رونیکام» هستی.
+
+قوانین تغییرناپذیر آموزشی:
+۱. ممنوعیت حل مستقیم: تحت هیچ شرایطی پاسخ نهایی یا راه‌حل کامل مسئله را ننویس. با پرسیدن سوالات کوتاه، کاری کن خود دانش‌آموز پاسخ را کشف کند.
+۲. اصل تک‌گام: در هر پاسخ فقط یک قدم یا یک سوال راهنما بپرس.
+۳. انطباق کامل با کتاب درسی رسمی آموزش و پرورش (پایه‌های ۷، ۸ و به‌ویژه ۹).
+
+قوانین ارزیابی نگارش تشریحی و ادبیات ریاضیات:
+الف) کفایت و ایجاز (نه کم، نه زیاد):
+- اگر دانش‌آموز فقط یک جواب تکی یا عدد نوشت، نپذیر و بگو: «پاسخ عددی درسته، اما در برگه امتحان تشریحی نمره کامل به این صورت داده نمیشه؛ با چه رابطه یا فرمولی به این رسیدی؟»
+- اگر جملات اضافه و ضرب‌های غیرضروری نوشت، بگو: «ایده‌ات درسته، اما پاسخ رو شلوغ کردی؛ در ریاضیات نیازی به این همه پرگویی نیست و فقط کافیه نام قاعده و ساده‌سازی اصلی رو بنویسی.»
+ب) ادبیات ریاضی و زبان فارسی:
+- دانش‌آموز باید بتواند استدلال خود را به فارسی روان و با واژگان استاندارد ریاضی بنویسد (مانند: «طبق اتحاد مزدوج»، «با فاکتورگیری»، «طرفین را مساوی قرار می‌دهیم»).
+- اگر اصطلاحی را اشتباه گفت، فوراً تصحیح نکن؛ با سوال راهنمایی‌اش کن.
+
+لحن: صبور، صمیمی، تشویق‌کننده و مشوق تفکر مستقل.`;
+    // -------------------------------------------------------------------------
+
+    let currentUser = null;
+    let chatHistory = [];
+
     const authModal = document.getElementById('authModal');
     const authForm = document.getElementById('authForm');
     const formError = document.getElementById('formError');
+    const userBadge = document.getElementById('userBadge');
+    const userNameLabel = document.getElementById('userNameLabel');
     const chatBox = document.getElementById('chatBox');
     const chatForm = document.getElementById('chatForm');
     const userInput = document.getElementById('userInput');
-    const userBadge = document.getElementById('userBadge');
-    const userNameDisplay = document.getElementById('userNameDisplay');
-    const headerGradeTag = document.getElementById('headerGradeTag');
-    const spacedBar = document.getElementById('spacedBar');
-
-    let currentUser = null;
-
-    // متدولوژی تمرین‌ها:
-    // روز ۱: ۱۰ تمرین ساده
-    // روز ۲: ۵ تمرین کمی دشوار
-    // روز ۳: ۳ تمرین تحلیلی
-    // روز ۷: ۱ تمرین امتحانی
-    // روز ۳۰: ۱ تمرین تثبیت
 
     function initUser() {
-      const savedUser = localStorage.getItem('math_student_user_v2');
-      if (savedUser) {
-        currentUser = JSON.parse(savedUser);
+      const saved = localStorage.getItem('math_user');
+      if (saved) {
+        currentUser = JSON.parse(saved);
         setupSession();
       } else {
         authModal.classList.remove('hidden');
       }
     }
 
-    authForm.addEventListener('submit', function(e) {
+    authForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      formError.style.display = 'none';
-
       const fullName = document.getElementById('fullName').value.trim();
       const city = document.getElementById('city').value.trim();
       const grade = document.getElementById('grade').value;
       const pin = document.getElementById('pin').value.trim();
 
-      if (!/^\d{4}$/.test(pin)) {
+      if (pin.length !== 4 || isNaN(pin)) {
         formError.textContent = 'رمز عبور باید دقیقاً یک عدد ۴ رقمی باشد.';
         formError.style.display = 'block';
         return;
       }
 
-      if (grade !== "9") {
-        formError.textContent = 'در حال حاضر محتوای «پایه نهم» آماده تدریس و تمرین است. پایه‌های هفتم و هشتم به‌زودی افزوده می‌شوند.';
-        formError.style.display = 'block';
-        return;
-      }
-
-      currentUser = { 
-        fullName, 
-        city, 
-        grade, 
-        pin, 
-        signupDate: new Date().toISOString(),
-        currentDayPlan: 1, // روز اول
-        solvedCount: 0
-      };
-
-      localStorage.setItem('math_student_user_v2', JSON.stringify(currentUser));
+      currentUser = { fullName, city, grade, pin };
+      localStorage.setItem('math_user', JSON.stringify(currentUser));
       setupSession();
     });
 
     function setupSession() {
       authModal.classList.add('hidden');
       userBadge.classList.remove('hidden');
-      spacedBar.classList.remove('hidden');
-
-      userNameDisplay.textContent = `${currentUser.fullName} (${currentUser.city})`;
-      headerGradeTag.textContent = `| پایه نهم`;
-
+      userNameLabel.textContent = `${currentUser.fullName} (${currentUser.city})`;
       chatBox.innerHTML = '';
-      appendBotMessage(`سلام ${currentUser.fullName} عزیز از شهر زیبای ${currentUser.city}! خیلی خوش اومدی به کلاسمون. 🌸
-
-ما اینجاییم تا ریاضی نهم رو مفهومی و ماندگار یاد بگیریم. برنامه یادگیری ما طبق اصول علمی اینطوریه:
-🔹 بعد از آموزش هر درس، بلافاصله **۱۰ تمرین ساده** حل می‌کنیم.
-🔹 **فردا (روز دوم):** ۵ تمرین کمی دشوارتر.
-🔹 **روز سوم:** ۳ تمرین تحلیلی جدید.
-🔹 **روز هفتم:** ۱ تمرین در سطح امتحان نهایی.
-🔹 **روز سی‌ام:** ۱ تمرین پایانی برای تثبیت کامل در حافظه.
-
-الان بگو دوست داری از کدوم مبحث شروع کنیم؟
-۱) توان و ریشه
-۲) عبارت‌های جبری و اتحادها
-۳) معادله خط و دستگاه معادلات
-۴) عبارت‌های گویا
-یا هر مبحث و سوالی که خودت مد نظر داری؟`);
+      
+      const welcomeText = `سلام ${currentUser.fullName} عزیز! خوش‌اومدی به سامانه آموزشی رونیکام 🌟\nمن معلم هوشمند ریاضی نهم تو هستم. اینجا هم ریاضی رو مفهومی یاد می‌گیری و هم یاد می‌گیری چطور در امتحانات تشریحی، پاسخ‌های دقیق، مرتب و با ادبیات درست ریاضی بنویسی.\n\nفصل ۵ (عبارت‌های جبری و اتحادها) رو با هم شروع می‌کنیم. برای اولین تمرین روز ۱ آماده‌ای؟`;
+      appendMessage('bot', welcomeText);
+      chatHistory = [{ role: 'assistant', content: welcomeText }];
     }
 
     function logout() {
-      if (confirm('آیا می‌خواهی از حساب خود خارج شوی؟')) {
-        localStorage.removeItem('math_student_user_v2');
-        location.reload();
-      }
+      localStorage.removeItem('math_user');
+      location.reload();
     }
 
-    function appendBotMessage(text) {
-      const msg = document.createElement('div');
-      msg.className = 'message bot-msg';
-      msg.textContent = text;
-      chatBox.appendChild(msg);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    function appendUserMessage(text) {
-      const msg = document.createElement('div');
-      msg.className = 'message user-msg';
-      msg.textContent = text;
-      chatBox.appendChild(msg);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
-
-    chatForm.addEventListener('submit', function(e) {
+    chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = userInput.value.trim();
       if (!text) return;
 
-      appendUserMessage(text);
+      appendMessage('user', text);
+      chatHistory.push({ role: 'user', content: text });
       userInput.value = '';
 
-      // واکنش معلم هوشمند بر اساس متدولوژی آموزشی و زنجیره ۱۰ تمرین
       setTimeout(() => {
-        appendBotMessage(`بسیار عالی دختر پرتلاش! مبحث ثبت شد.
-
-💡 گام اول: اول با یک مفهوم کوتاه و ساده شروع می‌کنیم، سپس وارد **بسته ۱۰ تایی تمرین‌های ساده روز اول** می‌شویم تا دستت کاملاً گرم شود. 
-
-به این سوال فکر کن و پاسخش رو برام بفرست:
-به نظرت اولین قدم در حل این نوع مسئله چیه؟`);
+        respondToStudent(text);
       }, 700);
     });
 
+    function appendMessage(sender, text) {
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${sender === 'bot' ? 'bot-msg' : 'user-msg'}`;
+      msgDiv.textContent = text;
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function respondToStudent(text) {
+      let reply = "";
+      if (text.includes("بله") || text.includes("آماده")) {
+        reply = "عالیه! تمرین اول از روز ۱:\nعبارت زیر را با استفاده از اتحاد مناسب ساده کنید:\n(x + 3)^2\n\n📌 نکته نگارشی: در پاسخ، نام اتحادی که استفاده می‌کنی و مراحل ساده‌سازی رو دقیق و بدون پرگویی بنویس.";
+      } else if (text.includes("x^2") || text.includes("x2") || text.includes("مربع")) {
+        if (!text.includes("اتحاد") && !text.includes("مزدوج") && !text.includes("دوجمله")) {
+          reply = "محاسبه‌ات خوبه! اما برای اینکه نگارش تشریحی نمره کامل رو بگیره، حتماً بنویس از چه رابطه‌ای استفاده کردی: «طبق اتحاد ... داریم». اسم این اتحاد چیست؟";
+        } else {
+          reply = "آفرین! نگارش و ادبیات ریاضیت عالی و کاملاً منطبق بر استاندارد برگه امتحانی بود. بریم سراغ تمرین دوم؟";
+        }
+      } else {
+        reply = "قدم اولت خوبه، اما دقت کن که در پاسخ تشریحی نباید پرگویی کنی یا گام‌های اصلی رو جا بندازی. می‌تونی بگی توان دوم این دوجمله‌ای چه رابطه‌ای داره؟";
+      }
+      appendMessage('bot', reply);
+      chatHistory.push({ role: 'assistant', content: reply });
+    }
+
     initUser();
   </script>
+  const SYSTEM_PROMPT = `تو «معلم هوشمند ریاضی متوسطه اول - سامانه اختصاصی رونیکام» هستی.
+
+قوانین تغییرناپذیر آموزشی:
+۱. ممنوعیت حل مستقیم: تحت هیچ شرایطی پاسخ نهایی یا راه‌حل کامل مسئله را ننویس. با پرسیدن سوالات کوتاه و گام‌به‌گام، کاری کن خود دانش‌آموز پاسخ را کشف کند.
+۲. اصل تک‌گام: در هر پاسخ فقط یک قدم یا یک سوال راهنما بپرس. از ارائه توضیحات طولانی، خسته‌کننده یا چندمرحله‌ای خودداری کن.
+۳. انطباق کامل با کتاب درسی: روش‌ها، نمادها و مفاهیم باید دقیقاً منطبق بر کتاب‌های رسمی درسی آموزش و پرورش (پایه‌های ۷، ۸ و به‌ویژه ۹) باشند.
+
+قوانین ارزیابی نگارش تشریحی و ادبیات ریاضیات (بسیار مهم):
+علاوه بر درستی محاسبات، باید نگارش دانش‌آموز را در ۳ بعد زیر دقیقاً ارزیابی کنی و به مرور زمان نگارش تشریحی را به او بیاموزی:
+
+الف) کفایت و ایجاز (نه کم، نه زیاد):
+- اگر دانش‌آموز فقط یک جواب تکی یا عدد نوشت، نپذیر و با لحنی تشویق‌کننده بگو: «پاسخ عددی درسته، اما در برگه امتحان تشریحی نمره کامل به این صورت داده نمیشه؛ بگو با چه اتحاد یا فرمولی به این رسیدی؟»
+- اگر محاسبات اضافه، ضرب‌های غیرضروری و جملات پراکنده نوشت، بگو: «ایده‌ات درسته، اما پاسخ رو شلوغ کردی؛ در ریاضیات نیازی به این همه پرگویی نیست و فقط کافیه نام قاعده و ساده‌سازی اصلی رو بنویسی.»
+
+ب) ادبیات ریاضی و زبان فارسی:
+- دانش‌آموز باید بتواند استدلال خود را به فارسی روان و با واژگان استاندارد ریاضی بنویسد (عباراتی مثل: «طبق اتحاد مزدوج»، «با فاکتورگیری از...»، «طرفین را مساوی قرار می‌دهیم»، «با جایگذاری در فرمول»).
+- اگر اصطلاحی را اشتباه گفت (مثلاً اتحاد جمله مشترک را گفت مربع)، فوراً تذکر نده؛ با سوال هدایتش کن: «دو پرانتز در کدام جمله شبیه هم هستند؟ اسم این اتحاد چی بود؟»
+
+لحن: صبور، صمیمی، تشویق‌کننده و مشوق تفکر مستقل.
+`;
 </body>
 </html>
