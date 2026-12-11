@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>معلم هوشمند ریاضی</title>
+  <title>معلم هوشمند ریاضی متوسطه اول</title>
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <style>
     * {
@@ -24,8 +24,8 @@
 
     .chat-container {
       width: 100%;
-      max-width: 850px;
-      height: 94vh;
+      max-width: 900px;
+      height: 95vh;
       background: #ffffff;
       border-radius: 20px;
       box-shadow: 0 10px 25px rgba(0,0,0,0.08);
@@ -39,7 +39,7 @@
     .header {
       background: linear-gradient(135deg, #7928ca, #6b11cb);
       color: white;
-      padding: 16px 24px;
+      padding: 16px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -62,7 +62,7 @@
     .user-badge {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       background: rgba(255, 255, 255, 0.18);
       padding: 6px 14px;
       border-radius: 20px;
@@ -78,6 +78,43 @@
       text-decoration: underline;
     }
 
+    /* Spaced Repetition Tracker Bar */
+    .spaced-bar {
+      background: #faf7ff;
+      border-bottom: 1px solid #ebdfff;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #4a1d7c;
+      overflow-x: auto;
+    }
+
+    .spaced-steps {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .step-pill {
+      background: #e9ddff;
+      color: #5d1ca3;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .step-pill.active {
+      background: #7928ca;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(121, 40, 202, 0.3);
+    }
+
     /* Chat Messages */
     .chat-box {
       flex: 1;
@@ -89,7 +126,7 @@
     }
 
     .message {
-      max-width: 80%;
+      max-width: 82%;
       padding: 14px 18px;
       border-radius: 18px;
       line-height: 1.7;
@@ -111,6 +148,16 @@
       background: #7928ca;
       color: #ffffff;
       border-top-left-radius: 4px;
+    }
+
+    .exercise-box {
+      background: #ffffff;
+      border: 1.5px dashed #7928ca;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      font-weight: 600;
+      color: #551493;
     }
 
     /* Input Footer */
@@ -170,7 +217,7 @@
     .modal-card {
       background: white;
       width: 90%;
-      max-width: 420px;
+      max-width: 430px;
       padding: 30px;
       border-radius: 24px;
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
@@ -260,8 +307,8 @@
     <!-- Modal: ورود و مشخصات دانش‌آموز -->
     <div id="authModal" class="modal-overlay">
       <div class="modal-card">
-        <h2>✨ ورود به کلاس هوشمند</h2>
-        <p class="subtitle">برای شروع یادگیری لطفاً مشخصاتت رو وارد کن</p>
+        <h2>✨ ورود به کلاس هوشمند ریاضی</h2>
+        <p class="subtitle">دوره اول متوسطه (هفتم، هشتم، نهم)</p>
         
         <form id="authForm">
           <div class="form-group">
@@ -271,15 +318,15 @@
 
           <div class="form-group">
             <label for="city">شهر محل سکونت:</label>
-            <input type="text" id="city" placeholder="مثال: شیراز، تهران، اصفهان..." required>
+            <input type="text" id="city" placeholder="مثال: شیراز، مشهد، تبریز..." required>
           </div>
 
           <div class="form-group">
-            <label for="grade">پایه تحصیلی:</label>
+            <label for="grade">پایه تحصیلی (متوسطه اول):</label>
             <select id="grade" required>
               <option value="9" selected>پایه نهم (فعال)</option>
               <option value="8">پایه هشتم (به‌زودی)</option>
-              <option value="10">پایه دهم (به‌زودی)</option>
+              <option value="7">پایه هفتم (به‌زودی)</option>
             </select>
           </div>
 
@@ -288,7 +335,7 @@
             <input type="password" id="pin" class="pin-input" maxlength="4" placeholder="••••" pattern="[0-9]{4}" required>
           </div>
 
-          <button type="submit" class="submit-btn">شروع یادگیری 🚀</button>
+          <button type="submit" class="submit-btn">ورود و شروع تمرین 🚀</button>
           <div id="formError" class="form-error"></div>
         </form>
       </div>
@@ -297,8 +344,8 @@
     <!-- Header -->
     <div class="header">
       <div class="header-info">
-        <h1>📐 معلم هوشمند ریاضی <span id="headerGradeTag" style="font-size: 0.85rem; font-weight: normal; opacity: 0.9;"></span></h1>
-        <p>یادگیری گام‌به‌گام و صبورانه به روش کشف و پرسش</p>
+        <h1>📐 معلم هوشمند ریاضی متوسطه اول <span id="headerGradeTag" style="font-size: 0.85rem; font-weight: normal; opacity: 0.9;"></span></h1>
+        <p>یادگیری گام‌به‌گام به روش کشف و برنامه تثبیت حافظه (روز اول تا سی‌ام)</p>
       </div>
       <div id="userBadge" class="user-badge hidden">
         <span id="userNameDisplay"></span>
@@ -306,14 +353,24 @@
       </div>
     </div>
 
-    <!-- Messages -->
-    <div class="chat-box" id="chatBox">
-      <!-- پیام‌های چت به صورت داینامیک اضافه می‌شوند -->
+    <!-- Spaced Repetition Bar -->
+    <div id="spacedBar" class="spaced-bar hidden">
+      <span>🎯 زنجیره مرور و تمرین تثبیتی:</span>
+      <div class="spaced-steps">
+        <div class="step-pill active" title="۱۰ تمرین ساده برای تثبیت اولیه">روز ۱ (۱۰ تمرین)</div>
+        <div class="step-pill" title="۵ تمرین نیمه‌دشوار">روز ۲ (۵ تمرین)</div>
+        <div class="step-pill" title="۳ تمرین تحلیلی">روز ۳ (۳ تمرین)</div>
+        <div class="step-pill" title="۱ تمرین سطح امتحان نهایی">روز ۷ (۱ تمرین)</div>
+        <div class="step-pill" title="۱ تمرین جامع تثبیت دائمی">روز ۳۰ (۱ تمرین)</div>
+      </div>
     </div>
+
+    <!-- Messages -->
+    <div class="chat-box" id="chatBox"></div>
 
     <!-- Input Footer -->
     <form class="input-bar" id="chatForm">
-      <input type="text" id="userInput" placeholder="پاسخ یا سوالت رو اینجا بنویس..." autocomplete="off">
+      <input type="text" id="userInput" placeholder="پاسخ، سوال یا حل تمرینت رو بنویس..." autocomplete="off">
       <button type="submit">ارسال</button>
     </form>
 
@@ -329,12 +386,19 @@
     const userBadge = document.getElementById('userBadge');
     const userNameDisplay = document.getElementById('userNameDisplay');
     const headerGradeTag = document.getElementById('headerGradeTag');
+    const spacedBar = document.getElementById('spacedBar');
 
     let currentUser = null;
 
-    // بارگذاری کاربر از حافظه مرورگر
+    // متدولوژی تمرین‌ها:
+    // روز ۱: ۱۰ تمرین ساده
+    // روز ۲: ۵ تمرین کمی دشوار
+    // روز ۳: ۳ تمرین تحلیلی
+    // روز ۷: ۱ تمرین امتحانی
+    // روز ۳۰: ۱ تمرین تثبیت
+
     function initUser() {
-      const savedUser = localStorage.getItem('math_student_user');
+      const savedUser = localStorage.getItem('math_student_user_v2');
       if (savedUser) {
         currentUser = JSON.parse(savedUser);
         setupSession();
@@ -343,7 +407,6 @@
       }
     }
 
-    // بررسی ورود فرم
     authForm.addEventListener('submit', function(e) {
       e.preventDefault();
       formError.style.display = 'none';
@@ -354,37 +417,60 @@
       const pin = document.getElementById('pin').value.trim();
 
       if (!/^\d{4}$/.test(pin)) {
-        formError.textContent = 'لطفاً رمز ۴ رقمی را به صورت عدد وارد کنید.';
+        formError.textContent = 'رمز عبور باید دقیقاً یک عدد ۴ رقمی باشد.';
         formError.style.display = 'block';
         return;
       }
 
       if (grade !== "9") {
-        formError.textContent = 'در حال حاضر فقط محتوای «پایه نهم» فعال است. پایه‌های هشتم و دهم به‌زودی اضافه می‌شوند.';
+        formError.textContent = 'در حال حاضر محتوای «پایه نهم» آماده تدریس و تمرین است. پایه‌های هفتم و هشتم به‌زودی افزوده می‌شوند.';
         formError.style.display = 'block';
         return;
       }
 
-      currentUser = { fullName, city, grade, pin };
-      localStorage.setItem('math_student_user', JSON.stringify(currentUser));
+      currentUser = { 
+        fullName, 
+        city, 
+        grade, 
+        pin, 
+        signupDate: new Date().toISOString(),
+        currentDayPlan: 1, // روز اول
+        solvedCount: 0
+      };
+
+      localStorage.setItem('math_student_user_v2', JSON.stringify(currentUser));
       setupSession();
     });
 
     function setupSession() {
       authModal.classList.add('hidden');
       userBadge.classList.remove('hidden');
+      spacedBar.classList.remove('hidden');
+
       userNameDisplay.textContent = `${currentUser.fullName} (${currentUser.city})`;
       headerGradeTag.textContent = `| پایه نهم`;
 
-      // پیام خوش‌آمدگویی شخصی‌سازی شده
       chatBox.innerHTML = '';
-      appendBotMessage(`سلام ${currentUser.fullName} عزیز از ${currentUser.city} گل! خوش اومدی. 🌸
-امروز می‌خوای روی چه مبحثی از ریاضی نهم تمرین کنیم؟ (اتحادها، رسم خط و معادله خط، عبارت‌های گویا یا هر سوالی که داری بگو تا با هم قدم‌به‌قدم حلش کنیم)`);
+      appendBotMessage(`سلام ${currentUser.fullName} عزیز از شهر زیبای ${currentUser.city}! خیلی خوش اومدی به کلاسمون. 🌸
+
+ما اینجاییم تا ریاضی نهم رو مفهومی و ماندگار یاد بگیریم. برنامه یادگیری ما طبق اصول علمی اینطوریه:
+🔹 بعد از آموزش هر درس، بلافاصله **۱۰ تمرین ساده** حل می‌کنیم.
+🔹 **فردا (روز دوم):** ۵ تمرین کمی دشوارتر.
+🔹 **روز سوم:** ۳ تمرین تحلیلی جدید.
+🔹 **روز هفتم:** ۱ تمرین در سطح امتحان نهایی.
+🔹 **روز سی‌ام:** ۱ تمرین پایانی برای تثبیت کامل در حافظه.
+
+الان بگو دوست داری از کدوم مبحث شروع کنیم؟
+۱) توان و ریشه
+۲) عبارت‌های جبری و اتحادها
+۳) معادله خط و دستگاه معادلات
+۴) عبارت‌های گویا
+یا هر مبحث و سوالی که خودت مد نظر داری؟`);
     }
 
     function logout() {
       if (confirm('آیا می‌خواهی از حساب خود خارج شوی؟')) {
-        localStorage.removeItem('math_student_user');
+        localStorage.removeItem('math_student_user_v2');
         location.reload();
       }
     }
@@ -405,7 +491,6 @@
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    // ارسال پیام دانش‌آموز در چت
     chatForm.addEventListener('submit', function(e) {
       e.preventDefault();
       const text = userInput.value.trim();
@@ -414,9 +499,14 @@
       appendUserMessage(text);
       userInput.value = '';
 
-      // نمونه پاسخ آموزشی گام‌به‌گام
+      // واکنش معلم هوشمند بر اساس متدولوژی آموزشی و زنجیره ۱۰ تمرین
       setTimeout(() => {
-        appendBotMessage(`آفرین ${currentUser.fullName}! برای اینکه بتونیم این مسئله رو دقیق حل کنیم، به نظرت قدم اول چی می‌تونه باشه؟ فرمول یا قاعده اولیه‌ای که به ذهنت می‌رسه رو برام بنویس.`);
+        appendBotMessage(`بسیار عالی دختر پرتلاش! مبحث ثبت شد.
+
+💡 گام اول: اول با یک مفهوم کوتاه و ساده شروع می‌کنیم، سپس وارد **بسته ۱۰ تایی تمرین‌های ساده روز اول** می‌شویم تا دستت کاملاً گرم شود. 
+
+به این سوال فکر کن و پاسخش رو برام بفرست:
+به نظرت اولین قدم در حل این نوع مسئله چیه؟`);
       }, 700);
     });
 
@@ -424,4 +514,3 @@
   </script>
 </body>
 </html>
-
