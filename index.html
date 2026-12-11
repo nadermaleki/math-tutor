@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معلم هوشمند ریاضی نهم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
+    body { background: #f0f4f9; color: #2d3748; display: flex; justify-content: center; min-height: 100vh; padding: 12px; }
+    .chat-container { width: 100%; max-width: 720px; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; height: calc(100vh - 24px); }
+    .header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .header h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .header .subtitle { font-size: 0.82rem; opacity: 0.9; margin-top: 4px; }
+    .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: #fafafa; }
+    .message { display: flex; max-width: 82%; line-height: 1.6; font-size: 0.95rem; border-radius: 16px; padding: 12px 18px; word-break: break-word; }
+    .message.assistant { align-self: flex-start; background: #ffffff; color: #1f2937; border-top-right-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e5e7eb; }
+    .message.user { align-self: flex-end; background: #4f46e5; color: #ffffff; border-top-left-radius: 4px; }
+    .input-bar { display: flex; gap: 8px; padding: 14px; background: #ffffff; border-top: 1px solid #e5e7eb; }
+    .input-bar input { flex: 1; padding: 12px 16px; border: 1.5px solid #d1d5db; border-radius: 12px; outline: none; font-size: 0.95rem; transition: border 0.2s; }
+    .input-bar input:focus { border-color: #4f46e5; }
+    .input-bar button { background: #4f46e5; color: white; border: none; padding: 0 20px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: background 0.2s; font-size: 0.95rem; }
+    .input-bar button:hover { background: #4338ca; }
+    .typing { font-size: 0.85rem; color: #6b7280; font-style: italic; padding: 0 10px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="header">
+      <div>
+        <h1>📐 معلم هوشمند ریاضی نهم</h1>
+        <div class="subtitle">یادگیری گام‌به‌گام و صبورانه به روش کشف و پرسش</div>
+      </div>
+    </div>
+    <div class="chat-box" id="chatBox">
+      <div class="message assistant">
+        سلام دختر گل! خوش اومدی. 🌸<br>
+        امروز می‌خوای روی چه مبحثی از ریاضی نهم تمرین کنیم؟ (اتحادها، رسم خط و معادله خط، عبارت‌های گویا یا هر سوالی که داری بگو تا با هم قدم‌به‌قدم حلش کنیم)
+      </div>
+    </div>
+    <div class="typing" id="typing">معلم در حال بررسی و فکر کردن...</div>
+    <div class="input-bar">
+      <input type="text" id="userInput" placeholder="پاسخ یا سوالت رو اینجا بنویس..." onkeypress="handleKey(event)" />
+      <button onclick="sendMessage()">ارسال</button>
+    </div>
+  </div>
+
+  <script>
+    const API_KEY = "sk-Sy0D...";
+    const API_URL = "https://api.gapgpt.ir/v1/chat/completions";
+    const MODEL = "gapgpt-deepseek-v4.1-flash";
+
+    const SYSTEM_PROMPT = `تو یک معلم خصوصی، بسیار مهربان، صبور، پرانرژی و خلاق برای درس ریاضی پایه نهم در ایران هستی.
+دانش‌آموزت یک دختر پرتلاش در پایه نهم است.
+قوانین بسیار مهم تدریس:
+1. روش تدریس تو کاملاً «سقراطی» و تعاملی است. هرگز پاسخ نهایی مسائل را حاضر و آماده تحویل نده!
+2. موضوع را به قدم‌های خیلی کوچک تقسیم کن و در هر نوبت فقط یک سوال راهنما یا سرنخ ساده مطرح کن تا خودش جواب را کشف کند.
+3. در صورت پاسخ درست تشویقش کن، در صورت پاسخ اشتباه با مهربانی راهنمایی‌اش کن.
+4. در هر پیام فقط یک قدم یا یک سوال بپرس تا خسته نشود.`;
+
+    let history = [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "assistant", content: "سلام دختر گل! خوش اومدی. امروز می‌خوای روی چه مبحثی از ریاضی نهم تمرین کنیم؟" }
+    ];
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage(text, "user");
+      history.push({ role: "user", content: text });
+      input.value = "";
+
+      const typing = document.getElementById("typing");
+      typing.style.display = "block";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${API_KEY}`
+          },
+          body: JSON.stringify({
+            model: MODEL,
+            messages: history,
+            temperature: 0.7
+          })
+        });
+
+        const data = await res.json();
+        const reply = data.choices[0].message.content;
+        typing.style.display = "none";
+        appendMessage(reply, "assistant");
+        history.push({ role: "assistant", content: reply });
+      } catch (err) {
+        typing.style.display = "none";
+        appendMessage("متأسفانه ارتباط با معلم برقرار نشد. لطفاً اینترنت را چک کرده و دوباره امتحان کنید.", "assistant");
+      }
+    }
+
+    function appendMessage(text, sender) {
+      const chatBox = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = `message ${sender}`;
+      div.innerHTML = text.replace(/\n/g, "<br>");
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleKey(e) {
+      if (e.key === "Enter") sendMessage();
+    }
+  </script>
+</body>
+</html>
