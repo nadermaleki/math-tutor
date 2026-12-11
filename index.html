@@ -3,117 +3,425 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>معلم هوشمند ریاضی نهم</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <title>معلم هوشمند ریاضی</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', sans-serif; }
-    body { background: #f0f4f9; color: #2d3748; display: flex; justify-content: center; min-height: 100vh; padding: 12px; }
-    .chat-container { width: 100%; max-width: 720px; background: #ffffff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); display: flex; flex-direction: column; overflow: hidden; height: calc(100vh - 24px); }
-    .header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; }
-    .header h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-    .header .subtitle { font-size: 0.82rem; opacity: 0.9; margin-top: 4px; }
-    .chat-box { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background: #fafafa; }
-    .message { display: flex; max-width: 82%; line-height: 1.6; font-size: 0.95rem; border-radius: 16px; padding: 12px 18px; word-break: break-word; }
-    .message.assistant { align-self: flex-start; background: #ffffff; color: #1f2937; border-top-right-radius: 4px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid #e5e7eb; }
-    .message.user { align-self: flex-end; background: #4f46e5; color: #ffffff; border-top-left-radius: 4px; }
-    .input-bar { display: flex; gap: 8px; padding: 14px; background: #ffffff; border-top: 1px solid #e5e7eb; }
-    .input-bar input { flex: 1; padding: 12px 16px; border: 1.5px solid #d1d5db; border-radius: 12px; outline: none; font-size: 0.95rem; transition: border 0.2s; }
-    .input-bar input:focus { border-color: #4f46e5; }
-    .input-bar button { background: #4f46e5; color: white; border: none; padding: 0 20px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: background 0.2s; font-size: 0.95rem; }
-    .input-bar button:hover { background: #4338ca; }
-    .typing { font-size: 0.85rem; color: #6b7280; font-style: italic; padding: 0 10px; display: none; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    body {
+      background-color: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 850px;
+      height: 94vh;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #7928ca, #6b11cb);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-info h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-info p {
+      font-size: 0.82rem;
+      opacity: 0.88;
+      margin-top: 3px;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: #ffccd5;
+      cursor: pointer;
+      font-size: 0.8rem;
+      text-decoration: underline;
+    }
+
+    /* Chat Messages */
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 14px 18px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 0.95rem;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .bot-msg {
+      align-self: flex-start;
+      background: #f7f5fd;
+      color: #2c1b4d;
+      border: 1px solid #e9ddff;
+      border-top-right-radius: 4px;
+    }
+
+    .user-msg {
+      align-self: flex-end;
+      background: #7928ca;
+      color: #ffffff;
+      border-top-left-radius: 4px;
+    }
+
+    /* Input Footer */
+    .input-bar {
+      padding: 16px 20px;
+      background: #ffffff;
+      border-top: 1px solid #ebeef2;
+      display: flex;
+      gap: 12px;
+    }
+
+    .input-bar input {
+      flex: 1;
+      padding: 13px 18px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-bar input:focus {
+      border-color: #7928ca;
+    }
+
+    .input-bar button {
+      background: #7928ca;
+      color: white;
+      border: none;
+      padding: 0 26px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .input-bar button:hover {
+      background: #6219ac;
+    }
+
+    /* Login Modal Overlay */
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(18, 12, 38, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      background: white;
+      width: 90%;
+      max-width: 420px;
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-card h2 {
+      font-size: 1.25rem;
+      color: #7928ca;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .modal-card p.subtitle {
+      font-size: 0.85rem;
+      color: #666;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: #7928ca;
+    }
+
+    .pin-input {
+      letter-spacing: 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: #7928ca;
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+
+    .submit-btn:hover {
+      background: #6219ac;
+    }
+
+    .form-error {
+      color: #dc2626;
+      font-size: 0.82rem;
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
+
   <div class="chat-container">
+    
+    <!-- Modal: ورود و مشخصات دانش‌آموز -->
+    <div id="authModal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>✨ ورود به کلاس هوشمند</h2>
+        <p class="subtitle">برای شروع یادگیری لطفاً مشخصاتت رو وارد کن</p>
+        
+        <form id="authForm">
+          <div class="form-group">
+            <label for="fullName">نام و نام خانوادگی:</label>
+            <input type="text" id="fullName" placeholder="مثال: سارا محمدی" required>
+          </div>
+
+          <div class="form-group">
+            <label for="city">شهر محل سکونت:</label>
+            <input type="text" id="city" placeholder="مثال: شیراز، تهران، اصفهان..." required>
+          </div>
+
+          <div class="form-group">
+            <label for="grade">پایه تحصیلی:</label>
+            <select id="grade" required>
+              <option value="9" selected>پایه نهم (فعال)</option>
+              <option value="8">پایه هشتم (به‌زودی)</option>
+              <option value="10">پایه دهم (به‌زودی)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pin">رمز عبور ۴ رقمی:</label>
+            <input type="password" id="pin" class="pin-input" maxlength="4" placeholder="••••" pattern="[0-9]{4}" required>
+          </div>
+
+          <button type="submit" class="submit-btn">شروع یادگیری 🚀</button>
+          <div id="formError" class="form-error"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Header -->
     <div class="header">
-      <div>
-        <h1>📐 معلم هوشمند ریاضی نهم</h1>
-        <div class="subtitle">یادگیری گام‌به‌گام و صبورانه به روش کشف و پرسش</div>
+      <div class="header-info">
+        <h1>📐 معلم هوشمند ریاضی <span id="headerGradeTag" style="font-size: 0.85rem; font-weight: normal; opacity: 0.9;"></span></h1>
+        <p>یادگیری گام‌به‌گام و صبورانه به روش کشف و پرسش</p>
+      </div>
+      <div id="userBadge" class="user-badge hidden">
+        <span id="userNameDisplay"></span>
+        <button class="logout-btn" onclick="logout()">خروج</button>
       </div>
     </div>
+
+    <!-- Messages -->
     <div class="chat-box" id="chatBox">
-      <div class="message assistant">
-        سلام دختر گل! خوش اومدی. 🌸<br>
-        امروز می‌خوای روی چه مبحثی از ریاضی نهم تمرین کنیم؟ (اتحادها، رسم خط و معادله خط، عبارت‌های گویا یا هر سوالی که داری بگو تا با هم قدم‌به‌قدم حلش کنیم)
-      </div>
+      <!-- پیام‌های چت به صورت داینامیک اضافه می‌شوند -->
     </div>
-    <div class="typing" id="typing">معلم در حال بررسی و فکر کردن...</div>
-    <div class="input-bar">
-      <input type="text" id="userInput" placeholder="پاسخ یا سوالت رو اینجا بنویس..." onkeypress="handleKey(event)" />
-      <button onclick="sendMessage()">ارسال</button>
-    </div>
+
+    <!-- Input Footer -->
+    <form class="input-bar" id="chatForm">
+      <input type="text" id="userInput" placeholder="پاسخ یا سوالت رو اینجا بنویس..." autocomplete="off">
+      <button type="submit">ارسال</button>
+    </form>
+
   </div>
 
   <script>
-    const API_KEY = "sk-Sy0D...";
-    const API_URL = "https://api.gapgpt.ir/v1/chat/completions";
-    const MODEL = "gapgpt-deepseek-v4.1-flash";
+    const authModal = document.getElementById('authModal');
+    const authForm = document.getElementById('authForm');
+    const formError = document.getElementById('formError');
+    const chatBox = document.getElementById('chatBox');
+    const chatForm = document.getElementById('chatForm');
+    const userInput = document.getElementById('userInput');
+    const userBadge = document.getElementById('userBadge');
+    const userNameDisplay = document.getElementById('userNameDisplay');
+    const headerGradeTag = document.getElementById('headerGradeTag');
 
-    const SYSTEM_PROMPT = `تو یک معلم خصوصی، بسیار مهربان، صبور، پرانرژی و خلاق برای درس ریاضی پایه نهم در ایران هستی.
-دانش‌آموزت یک دختر پرتلاش در پایه نهم است.
-قوانین بسیار مهم تدریس:
-1. روش تدریس تو کاملاً «سقراطی» و تعاملی است. هرگز پاسخ نهایی مسائل را حاضر و آماده تحویل نده!
-2. موضوع را به قدم‌های خیلی کوچک تقسیم کن و در هر نوبت فقط یک سوال راهنما یا سرنخ ساده مطرح کن تا خودش جواب را کشف کند.
-3. در صورت پاسخ درست تشویقش کن، در صورت پاسخ اشتباه با مهربانی راهنمایی‌اش کن.
-4. در هر پیام فقط یک قدم یا یک سوال بپرس تا خسته نشود.`;
+    let currentUser = null;
 
-    let history = [
-      { role: "system", content: SYSTEM_PROMPT },
-      { role: "assistant", content: "سلام دختر گل! خوش اومدی. امروز می‌خوای روی چه مبحثی از ریاضی نهم تمرین کنیم؟" }
-    ];
-
-    async function sendMessage() {
-      const input = document.getElementById("userInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      appendMessage(text, "user");
-      history.push({ role: "user", content: text });
-      input.value = "";
-
-      const typing = document.getElementById("typing");
-      typing.style.display = "block";
-
-      try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${API_KEY}`
-          },
-          body: JSON.stringify({
-            model: MODEL,
-            messages: history,
-            temperature: 0.7
-          })
-        });
-
-        const data = await res.json();
-        const reply = data.choices[0].message.content;
-        typing.style.display = "none";
-        appendMessage(reply, "assistant");
-        history.push({ role: "assistant", content: reply });
-      } catch (err) {
-        typing.style.display = "none";
-        appendMessage("متأسفانه ارتباط با معلم برقرار نشد. لطفاً اینترنت را چک کرده و دوباره امتحان کنید.", "assistant");
+    // بارگذاری کاربر از حافظه مرورگر
+    function initUser() {
+      const savedUser = localStorage.getItem('math_student_user');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        setupSession();
+      } else {
+        authModal.classList.remove('hidden');
       }
     }
 
-    function appendMessage(text, sender) {
-      const chatBox = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = `message ${sender}`;
-      div.innerHTML = text.replace(/\n/g, "<br>");
-      chatBox.appendChild(div);
+    // بررسی ورود فرم
+    authForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      formError.style.display = 'none';
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const grade = document.getElementById('grade').value;
+      const pin = document.getElementById('pin').value.trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        formError.textContent = 'لطفاً رمز ۴ رقمی را به صورت عدد وارد کنید.';
+        formError.style.display = 'block';
+        return;
+      }
+
+      if (grade !== "9") {
+        formError.textContent = 'در حال حاضر فقط محتوای «پایه نهم» فعال است. پایه‌های هشتم و دهم به‌زودی اضافه می‌شوند.';
+        formError.style.display = 'block';
+        return;
+      }
+
+      currentUser = { fullName, city, grade, pin };
+      localStorage.setItem('math_student_user', JSON.stringify(currentUser));
+      setupSession();
+    });
+
+    function setupSession() {
+      authModal.classList.add('hidden');
+      userBadge.classList.remove('hidden');
+      userNameDisplay.textContent = `${currentUser.fullName} (${currentUser.city})`;
+      headerGradeTag.textContent = `| پایه نهم`;
+
+      // پیام خوش‌آمدگویی شخصی‌سازی شده
+      chatBox.innerHTML = '';
+      appendBotMessage(`سلام ${currentUser.fullName} عزیز از ${currentUser.city} گل! خوش اومدی. 🌸
+امروز می‌خوای روی چه مبحثی از ریاضی نهم تمرین کنیم؟ (اتحادها، رسم خط و معادله خط، عبارت‌های گویا یا هر سوالی که داری بگو تا با هم قدم‌به‌قدم حلش کنیم)`);
+    }
+
+    function logout() {
+      if (confirm('آیا می‌خواهی از حساب خود خارج شوی؟')) {
+        localStorage.removeItem('math_student_user');
+        location.reload();
+      }
+    }
+
+    function appendBotMessage(text) {
+      const msg = document.createElement('div');
+      msg.className = 'message bot-msg';
+      msg.textContent = text;
+      chatBox.appendChild(msg);
       chatBox.scrollTop = chatBox.scrollHeight;
     }
 
-    function handleKey(e) {
-      if (e.key === "Enter") sendMessage();
+    function appendUserMessage(text) {
+      const msg = document.createElement('div');
+      msg.className = 'message user-msg';
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
     }
+
+    // ارسال پیام دانش‌آموز در چت
+    chatForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text) return;
+
+      appendUserMessage(text);
+      userInput.value = '';
+
+      // نمونه پاسخ آموزشی گام‌به‌گام
+      setTimeout(() => {
+        appendBotMessage(`آفرین ${currentUser.fullName}! برای اینکه بتونیم این مسئله رو دقیق حل کنیم، به نظرت قدم اول چی می‌تونه باشه؟ فرمول یا قاعده اولیه‌ای که به ذهنت می‌رسه رو برام بنویس.`);
+      }, 700);
+    });
+
+    initUser();
   </script>
 </body>
 </html>
+
