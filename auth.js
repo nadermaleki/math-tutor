@@ -1,307 +1,412 @@
-// ==========================================================
-// math-tutor: ماژول مستقل احراز هویت و مدیریت نشست دانش‌آموز
-// فایل: auth.js
-// ==========================================================
+// سامانه احراز هویت و ذخیره‌سازی نشست دانش‌آموزان رونیکام
+(function () {
+  const STORAGE_KEY_USERS = 'ronikam_students';
+  const STORAGE_KEY_SESSION = 'ronikam_active_session';
+  const SESSION_DAYS = 7;
 
-// تنظیمات اعتبار نشست: ورود خودکار تا ۷ روز بدون نیاز به پرسیدن مجدد رمز
-const SESSION_EXPIRY_DAYS = 7;
+  // وضعیت کد تأیید در حافظه موقت
+  let currentOtp = null;
+  let otpExpiresAt = null;
+  let otpTimerInterval = null;
+  let isEmailVerified = false;
 
-// کلیدهای ذخیره‌سازی در مرورگر
-const STORAGE_KEYS = {
-  USERS: 'math_tutor_users',
-  ACTIVE_SESSION: 'math_tutor_active_session'
-};
+  // توابع کمکی
+  function toEnglishDigits(str) {
+    if (!str) return '';
+    return str
+      .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+      .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632);
+  }
 
-// ----------------------------------------------------------
-// توابع ذخیره‌سازی و خواندن از حافظه محلی (localStorage)
-// ----------------------------------------------------------
+  function cleanEmailInput(str) {
+    return toEnglishDigits(str).trim().toLowerCase();
+  }
 
-// خواندن فهرست کل کاربران
-function getAllUsers() {
-  const users = localStorage.getItem(STORAGE_KEYS.USERS);
-  return users ? JSON.parse(users) : {};
-}
+  function getUsers() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY_USERS)) || [];
+    } catch {
+      return [];
+    }
+  }
 
-// ذخیره کل کاربران
-function saveAllUsers(users) {
-  localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-}
+  function saveUsers(users) {
+    localStorage.setItem(STORAGE_KEY_USERS, JSON.stringify(users));
+  }
 
-// ثبت نشست ورود فعال به همراه زمان آخرین فعالیت
-function setCurrentUser(user) {
-  const sessionData = {
-    user: user,
-    lastActiveAt: Date.now()
-  };
-  localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(sessionData));
-}
-
-// خواندن نشست فعال و بررسی انقضا (۷ روز)
-function getActiveSessionUser() {
-  const sessionRaw = localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION);
-  if (!sessionRaw) return null;
-
-  try {
-    const session = JSON.parse(sessionRaw);
-    const now = Date.now();
-    const daysPassed = (now - session.lastActiveAt) / (1000 * 60 * 60 * 24);
-
-    // اگر کمتر از ۷ روز گذشته باشد، زمان فعالیت به‌روز شده و کاربر وارد می‌ماند
-    if (daysPassed < SESSION_EXPIRY_DAYS) {
-      session.lastActiveAt = now;
-      localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(session));
-      return session.user;
-    } else {
-      // اگر بیشتر از ۷ روز گذشته باشد، نشست باطل می‌شود تا رمز دوباره پرسیده شود
-      localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+  function getSession() {
+    try {
+      const sess = JSON.parse(localStorage.getItem(STORAGE_KEY_SESSION));
+      if (!sess) return null;
+      const now = Date.now();
+      const maxAge = SESSION_DAYS * 24 * 60 * 60 * 1000;
+      if (now - (sess.lastActiveAt || 0) > maxAge) {
+        localStorage.removeItem(STORAGE_KEY_SESSION);
+        return null;
+      }
+      sess.lastActiveAt = now;
+      localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sess));
+      return sess;
+    } catch {
       return null;
     }
-  } catch (e) {
-    console.error("خطا در بررسی نشست کاربر:", e);
-    return null;
-  }
-}
-
-// خروج از حساب دانش‌آموز
-function logoutStudent() {
-  localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
-  window.location.reload();
-}
-
-// ----------------------------------------------------------
-// توابع مدیریت رابط کاربری (تغییر تب‌ها و فرم‌ها)
-// ----------------------------------------------------------
-
-// تغییر وضعیت بین فرم ورود و فرم ثبت‌نام
-function switchAuthTab(tab) {
-  const loginForm = document.getElementById('login-form');
-  const regForm = document.getElementById('register-form');
-  const forgotForm = document.getElementById('forgot-form');
-  const tabLogin = document.getElementById('tab-login');
-  const tabReg = document.getElementById('tab-register');
-  const msgBox = document.getElementById('auth-msg');
-
-  if (msgBox) {
-    msgBox.style.display = 'none';
-    msgBox.innerText = '';
   }
 
-  if (tab === 'login') {
-    if (loginForm) loginForm.style.display = 'block';
-    if (regForm) regForm.style.display = 'none';
-    if (forgotForm) forgotForm.style.display = 'none';
-    if (tabLogin) tabLogin.classList.add('active');
-    if (tabReg) tabReg.classList.remove('active');
-  } else if (tab === 'register') {
-    if (loginForm) loginForm.style.display = 'none';
-    if (regForm) regForm.style.display = 'block';
-    if (forgotForm) forgotForm.style.display = 'none';
-    if (tabReg) tabReg.classList.add('active');
-    if (tabLogin) tabLogin.classList.remove('active');
-  }
-}
-
-// نمایش فرم بازیابی رمز عبور (فراموشی رمز)
-function showForgotPassword(e) {
-  if (e) e.preventDefault();
-  const loginForm = document.getElementById('login-form');
-  const regForm = document.getElementById('register-form');
-  const forgotForm = document.getElementById('forgot-form');
-  const tabLogin = document.getElementById('tab-login');
-  const tabReg = document.getElementById('tab-register');
-  const msgBox = document.getElementById('auth-msg');
-
-  if (msgBox) {
-    msgBox.style.display = 'none';
-    msgBox.innerText = '';
+  function setSession(user) {
+    const sess = {
+      username: user.username,
+      fullName: user.fullName,
+      email: user.email || null,
+      province: user.province || '',
+      city: user.city || '',
+      lastActiveAt: Date.now()
+    };
+    localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sess));
+    applySessionUI(sess);
   }
 
-  if (loginForm) loginForm.style.display = 'none';
-  if (regForm) regForm.style.display = 'none';
-  if (forgotForm) forgotForm.style.display = 'block';
-  if (tabLogin) tabLogin.classList.remove('active');
-  if (tabReg) tabReg.classList.remove('active');
-}
-
-// تغییر فیلد شناسه بین شماره موبایل/ایمیل و نام کاربری دلخواه
-function toggleCustomUsername(checkbox) {
-  const label = document.getElementById('reg-id-label');
-  const input = document.getElementById('reg-identifier');
-  const hint = document.getElementById('reg-id-hint');
-
-  if (!input) return;
-
-  if (checkbox && checkbox.checked) {
-    if (label) label.innerText = 'نام کاربری دلخواه:';
-    input.placeholder = 'مثال: ali-rezaei (حداقل ۴ کاراکتر)';
-    if (hint) hint.innerText = 'یک شناسه دلخواه برای خودت انتخاب کن که همیشه یادت بماند.';
-  } else {
-    if (label) label.innerText = 'شماره موبایل یا ایمیل (نام کاربری شما):';
-    input.placeholder = 'مثال: 09123456789 یا info@example.com';
-    if (hint) hint.innerText = 'همین مقدار، نام کاربری اختصاصی و بدون تکرار شما برای ورودهای بعدی خواهد بود.';
-  }
-}
-
-// نمایش پیام خطا یا موفقیت
-function showAuthMessage(text, isError = false) {
-  const msgBox = document.getElementById('auth-msg');
-  if (!msgBox) return;
-
-  msgBox.innerText = text;
-  msgBox.className = isError ? 'auth-msg error' : 'auth-msg success';
-  msgBox.style.display = 'block';
-}
-
-// ----------------------------------------------------------
-// رفتارهای اصلی: ثبت‌نام، ورود، و بازیابی رمز عبور
-// ----------------------------------------------------------
-
-// ۱. مدیریت ثبت‌نام دانش‌آموز جدید
-function handleRegister(e) {
-  e.preventDefault();
-
-  const fullName = document.getElementById('reg-fullname').value.trim();
-  const identifier = document.getElementById('reg-identifier').value.trim().toLowerCase();
-  const password = document.getElementById('reg-password').value;
-  const province = document.getElementById('reg-province').value.trim();
-  const city = document.getElementById('reg-city').value.trim();
-  const secAns = document.getElementById('reg-sec-ans').value.trim().toLowerCase();
-
-  if (!identifier || !password || !fullName) {
-    showAuthMessage('لطفاً همه فیلدهای ستاره‌دار و الزامی را پر کنید.', true);
-    return;
+  function logout() {
+    localStorage.removeItem(STORAGE_KEY_SESSION);
+    location.reload();
   }
 
-  const users = getAllUsers();
+  // ایجاد قالب HTML به شکل پویا
+  function renderAuthUI() {
+    const container = document.getElementById('auth-container');
+    if (!container) return;
 
-  // بررسی تکراری نبودن شماره/ایمیل یا شناسه
-  if (users[identifier]) {
-    showAuthMessage('این نام کاربری (یا شماره/ایمیل) قبلاً ثبت شده است. لطفاً وارد شوید.', true);
-    return;
+    container.innerHTML = `
+      <div class="auth-wrapper" id="auth-box">
+        <div class="auth-header">
+          <h3>سامانه آموزش ریاضی رونیکام</h3>
+          <p>برای شروع تمرین‌ها وارد شوید یا ثبت‌نام کنید</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab-btn active" id="tab-login-btn">ورود</button>
+          <button type="button" class="auth-tab-btn" id="tab-register-btn">ثبت‌نام جدید</button>
+        </div>
+
+        <div id="auth-alert" class="auth-msg"></div>
+
+        <!-- فرم ورود -->
+        <form id="form-login">
+          <div class="auth-form-group">
+            <label>شناسه کاربری (ایمیل یا نام کاربری)</label>
+            <input type="text" id="login-identifier" class="auth-input ltr-input" required placeholder="مثال: nader@gmail.com یا nader9">
+          </div>
+          <div class="auth-form-group">
+            <label>رمز عبور</label>
+            <input type="password" id="login-password" class="auth-input" required placeholder="••••••••">
+          </div>
+          <button type="submit" class="btn-primary-auth">ورود به کلاس ریاضی</button>
+        </form>
+
+        <!-- فرم ثبت‌نام -->
+        <form id="form-register" style="display: none;">
+          <div class="auth-row-2">
+            <div class="auth-form-group">
+              <label>نام و نام‌خانوادگی</label>
+              <input type="text" id="reg-name" class="auth-input" required placeholder="مثلاً: نادر ملکی">
+            </div>
+          </div>
+
+          <label class="auth-checkbox-group">
+            <input type="checkbox" id="reg-no-email-toggle">
+            <span>ایمیل ندارم (می‌خواهم نام کاربری دلخواه بسازم)</span>
+          </label>
+
+          <!-- فیلد ایمیل و کد تایید -->
+          <div id="reg-email-section">
+            <div class="auth-form-group">
+              <label>ایمیل (فقط حروف انگلیسی)</label>
+              <div class="auth-otp-row">
+                <input type="email" id="reg-email" class="auth-input ltr-input" placeholder="student@example.com">
+                <button type="button" id="btn-send-otp" class="btn-secondary">ارسال کد</button>
+              </div>
+            </div>
+
+            <div class="auth-form-group" id="otp-input-group" style="display: none;">
+              <label>کد تأیید ۶ رقمی</label>
+              <div class="auth-otp-row">
+                <input type="text" id="reg-otp-code" class="auth-input ltr-input" maxlength="6" placeholder="123456">
+                <button type="button" id="btn-verify-otp" class="btn-secondary">تأیید کد</button>
+              </div>
+              <div id="otp-timer-box" class="otp-timer-text"></div>
+            </div>
+          </div>
+
+          <!-- فیلد نام کاربری دلخواه -->
+          <div class="auth-form-group" id="reg-custom-user-section" style="display: none;">
+            <label>نام کاربری دلخواه (حروف یا اعداد انگلیسی)</label>
+            <input type="text" id="reg-username" class="auth-input ltr-input" placeholder="user2026">
+          </div>
+
+          <!-- سوال امنیتی (فقط برای بدون ایمیل) -->
+          <div class="auth-form-group" id="reg-sec-question-section" style="display: none;">
+            <label>نام معلم کلاس اول شما چیست؟ (برای بازیابی رمز)</label>
+            <input type="text" id="reg-sec-answer" class="auth-input" placeholder="پاسخ را دقیق بنویسید">
+          </div>
+
+          <div class="auth-form-group">
+            <label>رمز عبور انتخابی</label>
+            <input type="password" id="reg-password" class="auth-input" required minlength="4" placeholder="حداقل ۴ کاراکتر">
+          </div>
+
+          <div class="auth-row-2">
+            <div class="auth-form-group">
+              <label>استان</label>
+              <input type="text" id="reg-province" class="auth-input" placeholder="مثلاً: تهران">
+            </div>
+            <div class="auth-form-group">
+              <label>شهر</label>
+              <input type="text" id="reg-city" class="auth-input" placeholder="مثلاً: فشم">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary-auth">ثبت‌نام و ورود به سامانه</button>
+        </form>
+      </div>
+    `;
+
+    bindAuthEvents();
   }
 
-  // ساخت پرونده هماهنگ دانش‌آموز
-  const newUser = {
-    fullName: fullName,
-    identifier: identifier,
-    password: password,
-    province: province,
-    city: city,
-    securityQuestion: "نام معلم کلاس اول",
-    securityAnswer: secAns,
-    createdAt: new Date().toISOString(),
-    diagnosticRecord: {
-      weaknesses: [],
-      masteredSkills: [],
-      history: []
+  function showAlert(msg, isError = true) {
+    const el = document.getElementById('auth-alert');
+    if (!el) return;
+    el.className = 'auth-msg ' + (isError ? 'error' : 'success');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function clearAlert() {
+    const el = document.getElementById('auth-alert');
+    if (el) el.style.display = 'none';
+  }
+
+  // مدیریت رویدادها
+  function bindAuthEvents() {
+    const tabLogin = document.getElementById('tab-login-btn');
+    const tabReg = document.getElementById('tab-register-btn');
+    const formLogin = document.getElementById('form-login');
+    const formReg = document.getElementById('form-register');
+    const noEmailCheck = document.getElementById('reg-no-email-toggle');
+    const emailSection = document.getElementById('reg-email-section');
+    const customUserSection = document.getElementById('reg-custom-user-section');
+    const secQuestionSection = document.getElementById('reg-sec-question-section');
+    const emailInput = document.getElementById('reg-email');
+    const btnSendOtp = document.getElementById('btn-send-otp');
+    const btnVerifyOtp = document.getElementById('btn-verify-otp');
+    const otpGroup = document.getElementById('otp-input-group');
+    const otpCodeInput = document.getElementById('reg-otp-code');
+
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active');
+      tabReg.classList.remove('active');
+      formLogin.style.display = 'block';
+      formReg.style.display = 'none';
+      clearAlert();
+    });
+
+    tabReg.addEventListener('click', () => {
+      tabReg.classList.add('active');
+      tabLogin.classList.remove('active');
+      formReg.style.display = 'block';
+      formLogin.style.display = 'none';
+      clearAlert();
+    });
+
+    // سوییچ بین ایمیل و نام کاربری دلخواه
+    noEmailCheck.addEventListener('change', () => {
+      if (noEmailCheck.checked) {
+        emailSection.style.display = 'none';
+        customUserSection.style.display = 'block';
+        secQuestionSection.style.display = 'block';
+        isEmailVerified = false;
+      } else {
+        emailSection.style.display = 'block';
+        customUserSection.style.display = 'none';
+        secQuestionSection.style.display = 'none';
+      }
+      clearAlert();
+    });
+
+    // فیلتر کردن ورودی ایمیل به صورت خودکار
+    emailInput.addEventListener('input', (e) => {
+      e.target.value = cleanEmailInput(e.target.value);
+    });
+
+    // ارسال کد OTP
+    btnSendOtp.addEventListener('click', () => {
+      const email = cleanEmailInput(emailInput.value);
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!email || !emailPattern.test(email)) {
+        showAlert('لطفاً یک آدرس ایمیل معتبر با حروف انگلیسی وارد کنید.');
+        return;
+      }
+
+      // تولید کد ۶ رقمی
+      currentOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      otpExpiresAt = Date.now() + 120 * 1000; // ۲ دقیقه
+      isEmailVerified = false;
+
+      otpGroup.style.display = 'block';
+      btnSendOtp.disabled = true;
+
+      // نمایش کد در قالب پیام آزمایشی (برای فاز تست محلی)
+      showAlert(`کد تایید به ${email} ارسال شد. (کد تستی شما: ${currentOtp})`, false);
+
+      startOtpTimer();
+    });
+
+    function startOtpTimer() {
+      clearInterval(otpTimerInterval);
+      const timerBox = document.getElementById('otp-timer-box');
+      
+      otpTimerInterval = setInterval(() => {
+        const remaining = Math.max(0, Math.floor((otpExpiresAt - Date.now()) / 1000));
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+        timerBox.textContent = `زمان باقی‌مانده: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+
+        if (remaining <= 0) {
+          clearInterval(otpTimerInterval);
+          timerBox.textContent = 'کد منقضی شد. می‌توانید مجدداً درخواست کد دهید.';
+          btnSendOtp.disabled = false;
+          btnSendOtp.textContent = 'ارسال مجدد';
+          currentOtp = null;
+        }
+      }, 1000);
     }
-  };
 
-  users[identifier] = newUser;
-  saveAllUsers(users);
-  setCurrentUser(newUser);
+    // تایید کد
+    btnVerifyOtp.addEventListener('click', () => {
+      const enteredCode = toEnglishDigits(otpCodeInput.value).trim();
+      if (!currentOtp || Date.now() > otpExpiresAt) {
+        showAlert('کد منقضی شده یا هنوز درخواستی ثبت نشده است.');
+        return;
+      }
+      if (enteredCode === currentOtp) {
+        isEmailVerified = true;
+        clearInterval(otpTimerInterval);
+        document.getElementById('otp-timer-box').textContent = '✅ ایمیل با موفقیت تأیید شد.';
+        btnVerifyOtp.disabled = true;
+        emailInput.readOnly = true;
+        otpCodeInput.readOnly = true;
+        showAlert('ایمیل با موفقیت تأیید گردید.', false);
+      } else {
+        showAlert('کد تأیید واردشده اشتباه است.');
+      }
+    });
 
-  showAuthMessage(`ثبت‌نام با موفقیت انجام شد. خوش آمدی ${fullName}!`, false);
+    // ثبت‌نام نهایی
+    formReg.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const users = getUsers();
+      const fullName = document.getElementById('reg-name').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const province = document.getElementById('reg-province').value.trim();
+      const city = document.getElementById('reg-city').value.trim();
+      const isNoEmail = noEmailCheck.checked;
 
-  setTimeout(() => {
-    onStudentAuthenticated(newUser);
-  }, 900);
-}
+      let username = '';
+      let email = null;
+      let secAnswer = null;
 
-// ۲. مدیریت ورود دانش‌آموز
-function handleLogin(e) {
-  e.preventDefault();
+      if (isNoEmail) {
+        username = toEnglishDigits(document.getElementById('reg-username').value).trim().toLowerCase();
+        secAnswer = document.getElementById('reg-sec-answer').value.trim();
+        if (!username) {
+          showAlert('لطفاً نام کاربری دلخواه را وارد کنید.');
+          return;
+        }
+        if (!secAnswer) {
+          showAlert('لطفاً پاسخ سوال امنیتی را وارد کنید.');
+          return;
+        }
+      } else {
+        email = cleanEmailInput(emailInput.value);
+        username = email;
+        if (!isEmailVerified) {
+          showAlert('ابتدا باید کد تأیید ارسال‌شده به ایمیل را تأیید کنید.');
+          return;
+        }
+      }
 
-  const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
-  const password = document.getElementById('login-password').value;
+      // بررسی یکتا بودن
+      const exists = users.some(u => u.username === username || (email && u.email === email));
+      if (exists) {
+        showAlert('این ایمیل یا نام کاربری قبلاً در سامانه ثبت شده است.');
+        return;
+      }
 
-  const users = getAllUsers();
-  const user = users[identifier];
+      const newUser = {
+        username,
+        email,
+        fullName,
+        password,
+        secAnswer,
+        province,
+        city,
+        createdAt: new Date().toISOString()
+      };
 
-  if (!user || user.password !== password) {
-    showAuthMessage('شناسه کاربری (شماره/ایمیل) یا رمز عبور اشتباه است.', true);
-    return;
+      users.push(newUser);
+      saveUsers(users);
+      setSession(newUser);
+    });
+
+    // لاگین
+    formLogin.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = cleanEmailInput(document.getElementById('login-identifier').value);
+      const pass = document.getElementById('login-password').value;
+      const users = getUsers();
+
+      const user = users.find(u => (u.username === id || u.email === id) && u.password === pass);
+      if (user) {
+        setSession(user);
+      } else {
+        showAlert('شناسه کاربری یا رمز عبور اشتباه است.');
+      }
+    });
   }
 
-  // ثبت ورود با اعتبار ۷ روزه
-  setCurrentUser(user);
-  showAuthMessage(`خوش آمدی ${user.fullName}! در حال باز کردن کلاس...`, false);
-
-  setTimeout(() => {
-    onStudentAuthenticated(user);
-  }, 700);
-}
-
-// ۳. بازیابی رمز عبور با پاسخ به سؤال امنیتی
-function handleResetPassword(e) {
-  e.preventDefault();
-
-  const identifier = document.getElementById('reset-username').value.trim().toLowerCase();
-  const secAns = document.getElementById('reset-sec-ans').value.trim().toLowerCase();
-  const newPassword = document.getElementById('reset-new-password').value;
-
-  const users = getAllUsers();
-  const user = users[identifier];
-
-  if (!user) {
-    showAuthMessage('کاربری با این شناسه (شماره/ایمیل) پیدا نشد.', true);
-    return;
-  }
-
-  if (user.securityAnswer !== secAns) {
-    showAuthMessage('پاسخ به سؤال امنیتی (نام معلم کلاس اول) صحیح نیست!', true);
-    return;
-  }
-
-  user.password = newPassword;
-  users[identifier] = user;
-  saveAllUsers(users);
-
-  showAuthMessage('رمز عبور با موفقیت تغییر کرد. اکنون می‌توانید وارد شوید.', false);
-
-  setTimeout(() => {
-    switchAuthTab('login');
-    const loginInput = document.getElementById('login-identifier');
-    if (loginInput) loginInput.value = identifier;
-  }, 1300);
-}
-
-// ----------------------------------------------------------
-// اتصال به بخش اصلی برنامه پس از احراز هویت
-// ----------------------------------------------------------
-
-function onStudentAuthenticated(user) {
-  const authContainer = document.getElementById('auth-container');
-  const mainClassroom = document.getElementById('main-classroom');
-  const studentBadge = document.getElementById('student-badge-name');
-
-  // مخفی کردن بخش ورود و ثبت‌نام
-  if (authContainer) authContainer.style.display = 'none';
-
-  // نمایش محتوای کلاس و درس
-  if (mainClassroom) mainClassroom.style.display = 'block';
-
-  // نمایش نام و شهر دانش‌آموز در بالای صفحه
-  if (studentBadge) {
-    studentBadge.innerText = `${user.fullName} (${user.city || 'دانش‌آموز پایه نهم'})`;
-  }
-}
-
-// ----------------------------------------------------------
-// بررسی وضعیت ورود خودکار به محض باز شدن صفحه (Auto-Login)
-// ----------------------------------------------------------
-
-window.addEventListener('DOMContentLoaded', () => {
-  const activeUser = getActiveSessionUser();
-
-  if (activeUser) {
-    // اگر کاربر در طول ۷ روز گذشته فعال بوده، مستقیم وارد کلاس می‌شود
-    onStudentAuthenticated(activeUser);
-  } else {
-    // در غیر این صورت، فرم ورود نمایش داده می‌شود
-    const authContainer = document.getElementById('auth-container');
+  function applySessionUI(session) {
+    const authBox = document.getElementById('auth-container');
     const mainClassroom = document.getElementById('main-classroom');
-    if (authContainer) authContainer.style.display = 'block';
-    if (mainClassroom) mainClassroom.style.display = 'none';
+
+    if (session) {
+      if (authBox) authBox.style.display = 'none';
+      if (mainClassroom) mainClassroom.style.display = 'block';
+
+      // دکمه خروج در هدر
+      let userBadge = document.getElementById('user-header-badge');
+      if (!userBadge) {
+        userBadge = document.createElement('div');
+        userBadge.id = 'user-header-badge';
+        userBadge.style.cssText = 'background:#f8fafc; border:1px solid #cbd5e1; padding:6px 12px; border-radius:8px; display:inline-flex; gap:12px; align-items:center; font-size:0.9rem; margin-bottom:15px;';
+        
+        const header = document.querySelector('header') || document.body;
+        header.insertBefore(userBadge, header.firstChild);
+      }
+      userBadge.innerHTML = `
+        <span>👤 دانش‌آموز: <strong>${session.fullName || session.username}</strong></span>
+        ${session.city ? `<span style="color:#64748b;">(${session.city})</span>` : ''}
+        <button id="btn-logout" style="background:#fee2e2; border:none; color:#b91c1c; padding:3px 8px; border-radius:5px; cursor:pointer; font-family:inherit;">خروج</button>
+      `;
+      document.getElementById('btn-logout').onclick = logout;
+    } else {
+      if (authBox) authBox.style.display = 'block';
+      if (mainClassroom) mainClassroom.style.display = 'none';
+    }
   }
-});
+
+  // اجرای اولیه هنگام لود صفحه
+  document.addEventListener('DOMContentLoaded', () => {
+    renderAuthUI();
+    const session = getSession();
+    applySessionUI(session);
+  });
+})();
