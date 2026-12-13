@@ -1,0 +1,187 @@
+/* استایل‌های اختصاصی احراز هویت رونیکام */
+.auth-wrapper {
+  max-width: 440px;
+  margin: 30px auto;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+  border: 1px solid #e2e8f0;
+  padding: 24px;
+  font-family: 'B Nazanin', Tahoma, sans-serif;
+  direction: rtl;
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.auth-header h3 {
+  margin: 0 0 8px 0;
+  color: #1e3a8a;
+  font-size: 1.4rem;
+}
+
+.auth-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.auth-tabs {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 10px;
+  padding: 4px;
+  margin-bottom: 20px;
+}
+
+.auth-tab-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #64748b;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.auth-tab-btn.active {
+  background: #ffffff;
+  color: #1e3a8a;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.auth-form-group {
+  margin-bottom: 15px;
+  text-align: right;
+}
+
+.auth-form-group label {
+  display: block;
+  font-size: 0.95rem;
+  color: #334155;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.auth-input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+/* ورودی‌های اختصاصی انگلیسی مانند ایمیل و کد */
+.auth-input.ltr-input {
+  direction: ltr !important;
+  text-align: left !important;
+  font-family: Consolas, 'Courier New', monospace, sans-serif;
+}
+
+.auth-row-2 {
+  display: flex;
+  gap: 10px;
+}
+
+.auth-row-2 > div {
+  flex: 1;
+}
+
+.auth-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: 0.9rem;
+  color: #475569;
+  cursor: pointer;
+}
+
+.auth-otp-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: #1e293b;
+  border: none;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-family: inherit;
+  cursor: pointer;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.btn-secondary:hover {
+  background: #cbd5e1;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary-auth {
+  width: 100%;
+  background: #1e3a8a;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background 0.2s;
+}
+
+.btn-primary-auth:hover {
+  background: #172554;
+}
+
+.auth-msg {
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  font-size: 0.95rem;
+  display: none;
+  line-height: 1.5;
+}
+
+.auth-msg.error {
+  display: block;
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.auth-msg.success {
+  display: block;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.otp-timer-text {
+  font-size: 0.85rem;
+  color: #0284c7;
+  margin-top: 4px;
+  direction: rtl;
+}
