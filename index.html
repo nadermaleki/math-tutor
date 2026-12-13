@@ -1,152 +1,37 @@
-@font-face {
-  font-family: 'B Nazanin';
-  src: local('B Nazanin'), local('BNazanin');
-}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سامانه آموزش ریاضی رونیکام - پایه نهم</title>
+  
+  <!-- استایل احراز هویت و درس -->
+  <link rel="stylesheet" href="auth.css">
+  <link rel="stylesheet" href="lesson.css">
 
-:root {
-  --primary: #1e3a8a;
-  --primary-light: #eff6ff;
-  --accent: #d32f2f;
-  --success: #16a34a;
-  --bg: #f8fafc;
-  --card: #ffffff;
-  --border: #e2e8f0;
-  --text: #1e293b;
-}
+  <!-- کتابخانه رسمی EmailJS SDK -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
 
-* { box-sizing: border-box; }
+  <!-- کانتینر ورود و ثبت‌نام (توسط auth.js مدیریت می‌شود) -->
+  <div id="auth-container"></div>
 
-body {
-  font-family: 'B Nazanin', 'Vazirmatn', Tahoma, sans-serif;
-  background-color: var(--bg);
-  color: var(--text);
-  margin: 0;
-  padding: 16px;
-  line-height: 1.8;
-  font-size: 17px;
-}
+  <!-- بخش اصلی کلاس ریاضی (بعد از ورود نمایش داده می‌شود) -->
+  <div id="main-classroom" style="display: none;">
+    <div class="container">
+      <header class="lesson-header">
+        <h1 style="margin:0 0 8px 0; color:var(--primary); font-size:24px;">ریاضی پایه نهم - فصل ۵: عبارت‌های جبری</h1>
+        <p style="margin:0; color:#64748b;">درس اول: اتحاد مربع دو جمله‌ای و کاربردهای آن</p>
+      </header>
 
-.math-inline {
-  direction: ltr !important;
-  unicode-bidi: isolate !important;
-  display: inline-block;
-  font-family: 'Times New Roman', 'Computer Modern', serif;
-  padding: 0 4px;
-}
+      <!-- کانتینر بارگذاری پویای محتوای درس -->
+      <div id="lesson-content"></div>
+    </div>
+  </div>
 
-.container {
-  max-width: 850px;
-  margin: 0 auto;
-}
-<!-- EmailJS SDK -->
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
-header.lesson-header {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-  margin-bottom: 20px;
-  border-top: 5px solid var(--primary);
-}
-
-.card {
-  background: var(--card);
-  padding: 24px;
-  border-radius: 12px;
-  margin-bottom: 20px;
-  border: 1px solid var(--border);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.03);
-}
-
-.step-badge {
-  display: inline-block;
-  background: var(--primary-light);
-  color: var(--primary);
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-weight: bold;
-  font-size: 14px;
-  margin-bottom: 12px;
-}
-
-.diagram-box {
-  background: #fafafa;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  padding: 20px;
-  text-align: center;
-  margin: 16px 0;
-}
-
-.note-box {
-  background: #f0fdf4;
-  border-right: 4px solid var(--success);
-  padding: 12px 16px;
-  border-radius: 6px;
-  margin: 12px 0;
-}
-
-.example-box {
-  background: #f1f5f9;
-  padding: 14px;
-  border-radius: 8px;
-  margin-bottom: 12px;
-}
-
-.option-btn {
-  display: block;
-  width: 100%;
-  text-align: right;
-  padding: 12px 16px;
-  margin: 8px 0;
-  background: white;
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
-  font-size: 16px;
-  cursor: pointer;
-  font-family: inherit;
-  transition: all 0.2s;
-}
-
-.option-btn:hover { background: var(--primary-light); border-color: var(--primary); }
-.option-btn.correct { background: #dcfce7; border-color: var(--success); }
-.option-btn.wrong { background: #fee2e2; border-color: var(--accent); }
-
-.feedback {
-  margin-top: 8px;
-  padding: 10px;
-  border-radius: 6px;
-  font-size: 15px;
-  display: none;
-}
-
-.upload-area {
-  border: 2px dashed #94a3b8;
-  border-radius: 10px;
-  padding: 24px;
-  text-align: center;
-  background: #f8fafc;
-  cursor: pointer;
-  margin: 16px 0;
-}
-
-.rubric-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 10px;
-}
-
-.rubric-table th, .rubric-table td {
-  border: 1px solid #cbd5e1;
-  padding: 8px 12px;
-  text-align: right;
-}
-
-.teacher-panel {
-  background: #fdf2f8;
-  border: 1px solid #fbcfe8;
-  padding: 20px;
-  border-radius: 12px;
-  margin-top: 30px;
-}
+  <!-- اسکریپت‌های سامانه -->
+  <script src="auth.js"></script>
+  <script src="lesson.js"></script>
+</body>
+</html>
