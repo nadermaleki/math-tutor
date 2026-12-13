@@ -1,0 +1,93 @@
+{
+  "id": "grade9_ch5_square_identity",
+  "title": "اتحاد مربع دوجمله‌ای",
+  "grade": 9,
+  "chapter": 5,
+  "lesson": {
+    "formula": "(x \\pm y)^2 = x^2 \\pm 2xy + y^2",
+    "key_notes": [
+      "خاصیت پخشی ضرب روی جمع و تفریق",
+      "خاصیت جابه‌جایی (تعویض‌پذیری) ضرب: yx = xy"
+    ],
+    "worked_examples": [
+      {
+        "id": "ex1",
+        "question": "(x + 3)^2",
+        "steps": [
+          "جملات: اول x، دوم 3",
+          "جای‌گذاری در قالب اتحاد: (x)^2 + 2(x)(3) + (3)^2",
+          "محاسبه توان‌ها و ضرب: x^2 + 6x + 9"
+        ],
+        "final_answer": "x^2 + 6x + 9"
+      },
+      {
+        "id": "ex2",
+        "question": "(2x - 5)^2",
+        "steps": [
+          "جملات: اول 2x، دوم 5 (با علامت تفریق)",
+          "جای‌گذاری در قالب اتحاد: (2x)^2 - 2(2x)(5) + (5)^2",
+          "نکته توان ضریب: (2x)^2 = 4x^2",
+          "محاسبه نهایی: 4x^2 - 20x + 25"
+        ],
+        "final_answer": "4x^2 - 20x + 25"
+      }
+    ]
+  },
+  "quiz": [
+    {
+      "id": "q1",
+      "question": "حاصل عبارت (x + 4)^2 کدام است؟",
+      "options": {
+        "a": "x^2 + 16",
+        "b": "x^2 + 4x + 16",
+        "c": "x^2 + 8x + 16",
+        "d": "x^2 + 8x + 8"
+      },
+      "correct": "c",
+      "distractor_tags": {
+        "a": "missing_middle_term",
+        "b": "forgot_multiplier_2"
+      }
+    },
+    {
+      "id": "q2",
+      "question": "ساده‌شدهٔ عبارت (3x - 2)^2 برابر است با:",
+      "options": {
+        "a": "9x^2 - 12x + 4",
+        "b": "3x^2 - 12x + 4",
+        "c": "9x^2 + 12x + 4",
+        "d": "9x^2 - 6x - 4"
+      },
+      "correct": "a",
+      "distractor_tags": {
+        "b": "coefficient_not_squared",
+        "c": "wrong_sign_middle_term",
+        "d": "negative_squared_sign_error"
+      }
+    },
+    {
+      "id": "q3",
+      "question": "در تساوی (? - 5)^2 = 4x^2 - 20x + 25 به جای علامت سؤال کدام قرار می‌گیرد؟",
+      "options": {
+        "a": "4x",
+        "b": "2x",
+        "c": "2x^2",
+        "d": "x"
+      },
+      "correct": "b",
+      "distractor_tags": {
+        "a": "square_root_coefficient_missed"
+      }
+    }
+  ],
+  "written_exam": {
+    "question": "حاصل عبارت جبری (3x - 4y)^2 را با نوشتن کامل مراحل به دست آورید.",
+    "total_score": 2.0,
+    "rubric": [
+      {"step": "قالب‌گذاری در پرانتز: (3x)^2 - 2(3x)(4y) + (4y)^2", "score": 0.5},
+      {"step": "محاسبه توان اول: 9x^2", "score": 0.5},
+      {"step": "محاسبه جمله وسط و علامت: -24xy", "score": 0.5},
+      {"step": "محاسبه توان دوم: +16y^2", "score": 0.5}
+    ]
+  }
+}
