@@ -71,14 +71,12 @@
   }
 
   function startClassroom(session) {
-    const authBox = document.getElementById('auth-container');
-    const classBox = document.getElementById('main-classroom');
-    if (authBox) authBox.style.display = 'none';
-    if (classBox) classBox.style.display = 'block';
+    // ۱. ذخیره مشخصات دانش‌آموز جاری (برای نمایش نام و تفکیک آمار مصرف در تست)
+    const userName = (session && (session.fullName || session.username || session.email)) || 'دانش‌آموز';
+    localStorage.setItem('ronikam_user', userName);
 
-    if (window.initLessonModule) {
-      window.initLessonModule(session);
-    }
+    // ۲. انتقال فوری به صفحه تست جدید
+    window.location.href = 'first-test.html';
   }
 
   function renderAuthUI(mode) {
