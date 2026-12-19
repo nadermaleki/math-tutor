@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "id": "grade9-ch5-square-identity",
+    "grade": 9,
+    "chapter": 5,
+    "chapter_title": "عبارت‌های جبری و اتحادها",
+    "lesson_number": 1,
+    "title": "اتحاد مربع دوجمله‌ای",
+    "topic": "اتحادها",
+    "keywords": [
+      "اتحاد مربع",
+      "مربع دوجمله‌ای",
+      "جمله وسط",
+      "فصل ۵",
+      "اتحاد مربع مجموع",
+      "اتحاد مربع تفاضل",
+      "عبارت جبری"
+    ],
+    "textbook_ref": {
+      "pages": [80, 81, 82, 83],
+      "activities": ["فعالیت صفحه ۸۰", "کار در کلاس صفحه ۸۱", "تمرین صفحه ۸۳"]
+    },
+    "prerequisites": [
+      "ضرب عبارات جبری یک‌جمله‌ای در چندجمله‌ای",
+      "قوانین توان‌ها و ضرب توان‌های هم‌پایه",
+      "قواعد ضرب علامت‌های مثبت و منفی"
+    ]
+  },
+
+  "learning_objectives": [
+    "درک هندسی و جبری مساحت مربع و ارتباط آن با اتحاد",
+    "تسلط بر فرمول جبری اتحاد مربع دوجمله‌ای مجموع و تفاضل",
+    "محاسبه درست جمله وسط (دو برابر حاصل‌ضرب دو جمله)",
+    "رعایت به توان رسیدن همزمان ضریب و متغیر در جمله اول و دوم",
+    "دقت به اثر علامت منفی در توان زوج و جمله وسط"
+  ],
+
+  "common_misconceptions": [
+    {
+      "code": "ERR_DROP_MIDDLE_TERM",
+      "title": "فراموش کردن جمله وسط",
+      "wrong_pattern": "(a + b)^2 = a^2 + b^2",
+      "diagnostic_hint": "مربع دوجمله‌ای سه جمله تولید می‌کند: مربع اولی + دو برابر اولی در دومی + مربع دومی."
+    },
+    {
+      "code": "ERR_COEFFICIENT_EXPONENT",
+      "title": "توان نرسیدن ضریب عددی",
+      "wrong_pattern": "(3x)^2 = 3x^2",
+      "diagnostic_hint": "وقتی پرانتز توان ۲ دارد، ضریب عددی هم باید به توان برسد: (3x)^2 = 9x^2."
+    },
+    {
+      "code": "ERR_SIGN_CONFUSION",
+      "title": "اشتباه در علامت جمله وسط یا آخر در اتحاد تفاضل",
+      "wrong_pattern": "(a - b)^2 = a^2 - 2ab - b^2",
+      "diagnostic_hint": "مربع یک عدد منفی همیشه مثبت است؛ پس جمله آخر همیشه مثبت (+b^2) است و علامت منفی فقط روی جمله وسط اثر می‌گذارد."
+    }
+  ],
+
+  "teaching_steps": [
+    {
+      "step": 1,
+      "type": "geometric_intuition",
+      "title": "شهود هندسی و مساحت مربع",
+      "content": "فرض کن یک زمین مربعی به ضلع a + b داریم. مساحت کل این زمین از ۴ بخش تشکیل شده: یک مربع به مساحت a^2، یک مربع کوچک به مساحت b^2، و دو مستطیل مساوی هرکدام به مساحت ab. پس مساحت کل برابر است با: a^2 + 2ab + b^2.",
+      "check_question": {
+        "question": "اگر ضلع مربعی x + 3 باشد، مساحت آن چند بخشِ مستطیلی با مساحت 3x دارد؟",
+        "expected_answer": "۲ بخش (یعنی دو مستطیل ۳x که جمعاً می‌شود ۶x)"
+      }
+    },
+    {
+      "step": 2,
+      "type": "algebraic_formula",
+      "title": "فرمول‌های جبری اتحاد مربع مجموع و تفاضل",
+      "formula_sum": "(a + b)^2 = a^2 + 2ab + b^2",
+      "formula_diff": "(a - b)^2 = a^2 - 2ab + b^2",
+      "rule_summary": "مربع جمله اول ± دو برابر اولی در دومی + مربع جمله دوم"
+    },
+    {
+      "step": 3,
+      "type": "worked_example",
+      "title": "مثال با ضرایب عددی",
+      "expression": "(2x - 5)^2",
+      "breakdown": [
+        "مربع جمله اول: (2x)^2 = 4x^2",
+        "دو برابر حاصل‌ضرب دو جمله: 2 * (2x) * (-5) = -20x",
+        "مربع جمله دوم: (-5)^2 = +25",
+        "حاصل نهایی: 4x^2 - 20x + 25"
+      ]
+    }
+  ],
+
+  "diagnostic_quiz": [
+    {
+      "id": "q1",
+      "question": "حاصل عبارت $(3x + 2)^2$ کدام است؟",
+      "options": [
+        { "id": "A", "text": "$9x^2 + 4$", "misconception_code": "ERR_DROP_MIDDLE_TERM" },
+        { "id": "B", "text": "$3x^2 + 12x + 4$", "misconception_code": "ERR_COEFFICIENT_EXPONENT" },
+        { "id": "C", "text": "$9x^2 + 12x + 4$", "is_correct": true },
+        { "id": "D", "text": "$9x^2 + 6x + 4$", "misconception_code": "ERR_HALF_MIDDLE_TERM" }
+      ],
+      "explanation": "جمله اول به توان ۲ می‌شود ۹x^2، دو برابر اولی در دومی می‌شود ۲×۳x×۲ یعنی ۱۲x، و مربع جمله دوم می‌شود ۴."
+    },
+    {
+      "id": "q2",
+      "question": "حاصل عبارت $(4a - 1)^2$ به کدام صورت است؟",
+      "options": [
+        { "id": "A", "text": "$16a^2 - 8a + 1$", "is_correct": true },
+        { "id": "B", "text": "$16a^2 - 8a - 1$", "misconception_code": "ERR_SIGN_CONFUSION" },
+        { "id": "C", "text": "$16a^2 - 4a + 1$", "misconception_code": "ERR_HALF_MIDDLE_TERM" },
+        { "id": "D", "text": "$4a^2 - 8a + 1$", "misconception_code": "ERR_COEFFICIENT_EXPONENT" }
+      ],
+      "explanation": "مربع جمله اول ۱۶a^2 است. دو برابر اولی در دومی -8a است. مربع جمله دوم (-1)^2 همواره مثبت ۱ است."
+    }
+  ],
+
+  "handwriting_rubric": {
+    "recommended_problem": "با استفاده از اتحاد مربع دوجمله‌ای، عبارت $(3x - 2y)^2$ را به صورت کامل و خط‌به‌خط باز کنید.",
+    "ideal_steps": [
+      {
+        "step_order": 1,
+        "description": "نوشتن ساختار پرانتزها و نمایش توان‌ها قبل از محاسبه ذهنی",
+        "expected_math": "(3x)^2 - 2(3x)(2y) + (2y)^2",
+        "score_weight": 0.5
+      },
+      {
+        "step_order": 2,
+        "description": "محاسبه دقیق توان ضرایب و متغیرها",
+        "expected_math": "9x^2 ... + 4y^2",
+        "score_weight": 0.5
+      },
+      {
+        "step_order": 3,
+        "description": "محاسبه دقیق ضرب سه عامل در جمله وسط همراه با علامت صحیح",
+        "expected_math": "-12xy",
+        "score_weight": 0.5
+      },
+      {
+        "step_order": 4,
+        "description": "نوشتن عبارت سه جمله‌ای نهایی مرتب‌شده بدون عبارات متشابه بازمانده",
+        "expected_math": "9x^2 - 12xy + 4y^2",
+        "score_weight": 0.5
+      }
+    ],
+    "total_score": 2.0
+  }
+}
