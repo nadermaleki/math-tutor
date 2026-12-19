@@ -1,17 +1,17 @@
 // سامانه احراز هویت و ذخیره‌سازی نشست دانش‌آموزان رونیکام
 (function () {
   const STORAGE_KEY_USERS = 'ronikam_students';
-  const STORAGE_KEY_SESSION = 'GAPGPTMASKTOKENep5ovs8fblqX0X';
+  const STORAGE_KEY_SESSION = 'ronikam_session';
   const SESSION_DAYS = 7;
 
-  // تنظیمات اتصال واقعی به EmailJS
+  // تنظیمات اتصال رسمی EmailJS
   const EMAILJS_CONFIG = {
     publicKey: "5f_cGM9duXFtfuN-8",
     serviceId: "service_re7i07o",
     templateId: "p1u47ah"
   };
 
-  let GAPGPTMASKTOKENep5ovs8fblqX1X = null;
+  let generatedCode = null;
   let otpExpiresAt = null;
   let otpTimerInterval = null;
   let isEmailVerified = false;
@@ -112,10 +112,10 @@
 
       document.getElementById('btn-do-login').onclick = function () {
         const id = document.getElementById('login-id').value.trim().toLowerCase();
-        const GAPGPTMASKTOKENep5ovs8fblqX2X = document.getElementById('login-password').value.trim();
+        const enteredPass = document.getElementById('login-password').value.trim();
         const alertBox = document.getElementById('auth-alert');
 
-        if (!id || !GAPGPTMASKTOKENep5ovs8fblqX3X) {
+        if (!id || !enteredPass) {
           alertBox.textContent = 'لطفاً نام کاربری/ایمیل و رمز عبور را وارد کنید.';
           alertBox.style.display = 'block';
           return;
@@ -130,7 +130,7 @@
           }
         }
 
-        if (matched && matched.password === GAPGPTMASKTOKENep5ovs8fblqX4X) {
+        if (matched && matched.password === enteredPass) {
           saveSession(matched);
           startClassroom(matched);
         } else {
@@ -232,7 +232,7 @@
           return;
         }
 
-        GAPGPTMASKTOKENep5ovs8fblqX5X = Math.floor(100000 + Math.random() * 900000).toString();
+        generatedCode = Math.floor(100000 + Math.random() * 900000).toString();
         otpExpiresAt = Date.now() + 120000;
 
         alertBox.style.color = '#1e3a8a';
@@ -241,12 +241,11 @@
 
         const templateParams = {
           email: email,
-          passcode: GAPGPTMASKTOKENep5ovs8fblqX6X,
+          passcode: generatedCode,
           time: "2 minutes"
         };
 
         try {
-          // ارسال صریح همراه با publicKey
           await emailjs.send(
             EMAILJS_CONFIG.serviceId,
             EMAILJS_CONFIG.templateId,
@@ -266,7 +265,7 @@
             if (timeLeft <= 0) {
               clearInterval(otpTimerInterval);
               timerBox.textContent = 'کد منقضی شد. دوباره ارسال کنید.';
-              GAPGPTMASKTOKENep5ovs8fblqX7X = null;
+              generatedCode = null;
             } else {
               timerBox.textContent = 'اعتبار کد: ' + timeLeft + ' ثانیه';
             }
@@ -280,7 +279,7 @@
 
       document.getElementById('btn-verify-otp').onclick = function () {
         const inputOtp = document.getElementById('reg-otp').value.trim();
-        if (inputOtp && inputOtp === GAPGPTMASKTOKENep5ovs8fblqX8X && Date.now() < otpExpiresAt) {
+        if (inputOtp && inputOtp === generatedCode && Date.now() < otpExpiresAt) {
           isEmailVerified = true;
           alertBox.style.color = '#16a34a';
           alertBox.textContent = 'کد با موفقیت تأیید شد! اکنون دکمه سبز تکمیل ثبت‌نام را بزنید.';
@@ -298,17 +297,24 @@
 
         if (chkNoEmail.checked) {
           const user = document.getElementById('reg-custom-user').value.trim().toLowerCase();
-          const GAPGPTMASKTOKENep5ovs8fblqX9X = document.getElementById('reg-custom-password').value.trim();
+          const customPass = document.getElementById('reg-custom-password').value.trim();
           const secAns = document.getElementById('reg-security-ans').value.trim();
 
-          if (!user || !GAPGPTMASKTOKENep5ovs8fblqX10X || !secAns) {
+          if (!user || !customPass || !secAns) {
             alertBox.style.color = '#d32f2f';
             alertBox.textContent = 'لطفاً نام کاربری، رمز و پاسخ سؤال امنیتی را پر کنید.';
             alertBox.style.display = 'block';
             return;
           }
 
-          users[user] = { username: user, password: GAPGPTMASKTOKENep5ovs8fblqX11X, fullName: fullName, province: province, city: city, securityAns: secAns };
+          users[user] = {
+            username: user,
+            password: customPass,
+            fullName: fullName,
+            province: province,
+            city: city,
+            securityAns: secAns
+          };
           saveStoredUsers(users);
           saveSession(users[user]);
           startClassroom(users[user]);
@@ -325,7 +331,7 @@
           users[username] = {
             username: username,
             email: email,
-            password: GAPGPTMASKTOKENep5ovs8fblqX12X,
+            password: generatedCode,
             fullName: fullName,
             province: province,
             city: city
