@@ -8,7 +8,7 @@
   const EMAILJS_CONFIG = {
     publicKey: "5f_cGM9duXFtfuN-8",
     serviceId: "service_re7i07o",
-    templateId: "p1u47ah"
+    templateId: "template_6v4g1lg"
   };
 
   let generatedCode = null;
