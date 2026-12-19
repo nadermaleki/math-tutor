@@ -1,7 +1,7 @@
 // سامانه احراز هویت و ذخیره‌سازی نشست دانش‌آموزان رونیکام
 (function () {
   const STORAGE_KEY_USERS = 'ronikam_students';
-  const STORAGE_KEY_SESSION = 'ronikam_session';
+  const STORAGE_KEY_SESSION = 'GAPGPTMASKTOKENep5ovs8fblqX0X';
   const SESSION_DAYS = 7;
 
   // تنظیمات اتصال واقعی به EmailJS
@@ -11,8 +11,7 @@
     templateId: "p1u47ah"
   };
 
-  // وضعیت کد تأیید در حافظه موقت
-  let currentOtp = null;
+  let GAPGPTMASKTOKENep5ovs8fblqX1X = null;
   let otpExpiresAt = null;
   let otpTimerInterval = null;
   let isEmailVerified = false;
@@ -113,10 +112,10 @@
 
       document.getElementById('btn-do-login').onclick = function () {
         const id = document.getElementById('login-id').value.trim().toLowerCase();
-        const pass = document.getElementById('login-password').value.trim();
+        const GAPGPTMASKTOKENep5ovs8fblqX2X = document.getElementById('login-password').value.trim();
         const alertBox = document.getElementById('auth-alert');
 
-        if (!id || !pass) {
+        if (!id || !GAPGPTMASKTOKENep5ovs8fblqX3X) {
           alertBox.textContent = 'لطفاً نام کاربری/ایمیل و رمز عبور را وارد کنید.';
           alertBox.style.display = 'block';
           return;
@@ -131,7 +130,7 @@
           }
         }
 
-        if (matched && matched.password === pass) {
+        if (matched && matched.password === GAPGPTMASKTOKENep5ovs8fblqX4X) {
           saveSession(matched);
           startClassroom(matched);
         } else {
@@ -233,24 +232,30 @@
           return;
         }
 
-        currentOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        GAPGPTMASKTOKENep5ovs8fblqX5X = Math.floor(100000 + Math.random() * 900000).toString();
         otpExpiresAt = Date.now() + 120000;
 
         alertBox.style.color = '#1e3a8a';
         alertBox.textContent = 'در حال ارسال ایمیل...';
         alertBox.style.display = 'block';
 
+        const templateParams = {
+          email: email,
+          passcode: GAPGPTMASKTOKENep5ovs8fblqX6X,
+          time: "2 minutes"
+        };
+
         try {
-          if (window.emailjs) {
-            await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
-              to_email: email,
-              email: email,
-              otp_code: currentOtp,
-              passcode: currentOtp
-            });
-          }
+          // ارسال صریح همراه با publicKey
+          await emailjs.send(
+            EMAILJS_CONFIG.serviceId,
+            EMAILJS_CONFIG.templateId,
+            templateParams,
+            EMAILJS_CONFIG.publicKey
+          );
+
           alertBox.style.color = '#16a34a';
-          alertBox.textContent = 'کد ۶ رقمی ارسال شد. لطفاً صندوق ایمیل (یا اسپم) را چک کنید.';
+          alertBox.textContent = 'کد ۶ رقمی ارسال شد. لطفاً صندوق ایمیل را چک کنید.';
           document.getElementById('otp-group').style.display = 'block';
 
           let timeLeft = 120;
@@ -261,23 +266,24 @@
             if (timeLeft <= 0) {
               clearInterval(otpTimerInterval);
               timerBox.textContent = 'کد منقضی شد. دوباره ارسال کنید.';
-              currentOtp = null;
+              GAPGPTMASKTOKENep5ovs8fblqX7X = null;
             } else {
               timerBox.textContent = 'اعتبار کد: ' + timeLeft + ' ثانیه';
             }
           }, 1000);
         } catch (err) {
+          console.error('EmailJS Error:', err);
           alertBox.style.color = '#d32f2f';
-          alertBox.textContent = 'خطا در ارسال ایمیل. مطمئن شوید اتصال اینترنت برقرار است.';
+          alertBox.textContent = 'خطا در ارسال ایمیل: ' + (err.text || 'لطفاً مجدد تلاش کنید.');
         }
       };
 
       document.getElementById('btn-verify-otp').onclick = function () {
         const inputOtp = document.getElementById('reg-otp').value.trim();
-        if (inputOtp && inputOtp === currentOtp && Date.now() < otpExpiresAt) {
+        if (inputOtp && inputOtp === GAPGPTMASKTOKENep5ovs8fblqX8X && Date.now() < otpExpiresAt) {
           isEmailVerified = true;
           alertBox.style.color = '#16a34a';
-          alertBox.textContent = 'کد با موفقیت تأیید شد! دکمه تکمیل ثبت‌نام را بزنید.';
+          alertBox.textContent = 'کد با موفقیت تأیید شد! اکنون دکمه سبز تکمیل ثبت‌نام را بزنید.';
         } else {
           alertBox.style.color = '#d32f2f';
           alertBox.textContent = 'کد وارد شده نادرست یا منقضی است.';
@@ -292,17 +298,17 @@
 
         if (chkNoEmail.checked) {
           const user = document.getElementById('reg-custom-user').value.trim().toLowerCase();
-          const pass = document.getElementById('reg-custom-password').value.trim();
+          const GAPGPTMASKTOKENep5ovs8fblqX9X = document.getElementById('reg-custom-password').value.trim();
           const secAns = document.getElementById('reg-security-ans').value.trim();
 
-          if (!user || !pass || !secAns) {
+          if (!user || !GAPGPTMASKTOKENep5ovs8fblqX10X || !secAns) {
             alertBox.style.color = '#d32f2f';
             alertBox.textContent = 'لطفاً نام کاربری، رمز و پاسخ سؤال امنیتی را پر کنید.';
             alertBox.style.display = 'block';
             return;
           }
 
-          users[user] = { username: user, password: pass, fullName: fullName, province: province, city: city, securityAns: secAns };
+          users[user] = { username: user, password: GAPGPTMASKTOKENep5ovs8fblqX11X, fullName: fullName, province: province, city: city, securityAns: secAns };
           saveStoredUsers(users);
           saveSession(users[user]);
           startClassroom(users[user]);
@@ -319,7 +325,7 @@
           users[username] = {
             username: username,
             email: email,
-            password: currentOtp,
+            password: GAPGPTMASKTOKENep5ovs8fblqX12X,
             fullName: fullName,
             province: province,
             city: city
